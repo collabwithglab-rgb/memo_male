@@ -1,0 +1,63 @@
+{
+  "name": "memo_male",
+  "version": "0.9.9",
+  "description": "Offline-first Active Recall & Spaced Repetition (SM-2) study studio PWA with Markdown, LaTeX, and local OCR.",
+  "license": "MIT",
+  "homepage": "https://memo-male.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/collabwithglab-rgb/memo_male.git"
+  },
+  "bugs": {
+    "url": "https://github.com/collabwithglab-rgb/memo_male/issues"
+  },
+  "author": {
+    "name": "Giuseppe Pappalardo",
+    "url": "https://github.com/collabwithglab-rgb"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@ducanh2912/next-pwa": "^10.2.9",
+    "@types/canvas-confetti": "^1.9.0",
+    "canvas-confetti": "^1.9.4",
+    "clsx": "^2.1.1",
+    "framer-motion": "^12.43.0",
+    "idb-keyval": "^6.2.5",
+    "katex": "^0.19.1",
+    "lucide-react": "^1.94.0",
+    "next": "16.5.3",
+    "next-themes": "^0.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "^10.1.0",
+    "rehype-katex": "^7.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "remark-parse": "^11.0.0",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^3.6.0",
+    "tesseract.js": "^7.0.0",
+    "unified": "^11.0.5",
+    "usehooks-ts": "^3.1.1",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.5.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

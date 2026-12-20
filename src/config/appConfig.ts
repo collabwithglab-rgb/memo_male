@@ -1,0 +1,17 @@
+export const APP_NAME = 'Memo Male';
+export const APP_VERSION = '0.9.9';
+export const APP_URL = 'https://memo-male.vercel.app';
+export const REPO_URL = 'https://github.com/collabwithglab-rgb/memo_male';
+export const ISSUES_URL = 'https://github.com/collabwithglab-rgb/memo_male/issues';
+export const LICENSE_NAME = 'MIT';
+
+export const AUTHOR = {
+  name: 'Giuseppe Pappalardo',
+  github: 'https://github.com/collabwithglab-rgb',
+  x: 'https://x.com/giuseppz_',
+  xHandle: '@giuseppz_',
+  youtube: 'https://www.youtube.com/@giuseppz',
+  youtubeHandle: '@giuseppz',
+  instagram: 'https://www.instagram.com/giuseppz_/',
+  instagramHandle: '@giuseppz_',
+} as const;

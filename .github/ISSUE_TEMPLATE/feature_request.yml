@@ -1,0 +1,35 @@
+name: Feature Request
+description: Proponi una nuova funzionalità o un miglioramento / Suggest an idea
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Hai un'idea per migliorare Memo Male? Raccontacela qui!
+        Have an idea to improve Memo Male? Tell us about it below!
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema o bisogno / Problem Statement
+      description: Quale problema di studio o workflow vorresti risolvere?
+      placeholder: Mentre studio mi farebbe comodo poter...
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Soluzione proposta / Proposed Solution
+      description: Come immagini che funzioni questa funzionalità?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternative o contesto aggiuntivo / Additional Context
+      description: Esempi, mockup o riferimenti utili.
+    validations:
+      required: false

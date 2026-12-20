@@ -1,0 +1,61 @@
+name: Bug Report
+description: Segnala un bug o un comportamento imprevisto in Memo Male / Report a bug
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Grazie per aver segnalato un bug! Compila i campi qui sotto per aiutarci a riprodurlo rapidamente.
+        Thanks for reporting a bug! Fill out the details below so we can reproduce it quickly.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Descrizione / Bug Description
+      description: Spiega in modo chiaro cosa è successo e cosa ti aspettavi.
+      placeholder: Quando clicco su... succede che...
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passaggi per riprodurre / Steps to Reproduce
+      description: Elenca i passaggi esatti per riprodurre il problema.
+      placeholder: |
+        1. Apri Memo Male
+        2. Crea o apri un appunto
+        3. Attiva la modalità Ripasso
+        4. Osserva l'errore
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Dispositivo e Sistema Operativo / Platform
+      options:
+        - Desktop (Windows)
+        - Desktop (macOS)
+        - Desktop (Linux)
+        - Mobile (iOS / iPadOS)
+        - Mobile (Android)
+    validations:
+      required: true
+
+  - type: input
+    id: browser
+    attributes:
+      label: Browser e Modalità / Browser & Mode
+      placeholder: "es. Safari iOS 18 (PWA installata), Chrome 131 Desktop..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshot o log console / Screenshots or Console Logs
+      description: Se possibile, incolla eventuali errori della console o allega screenshot.
+    validations:
+      required: false

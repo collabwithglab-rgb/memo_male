@@ -1,0 +1,863 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --background: #fbfbfd;
+    --foreground: #1d1d1f;
+    /* Fallback accent: allineato al default dello store (#3b82f6 blue) per evitare FOUC al primo paint */
+    --accent: #3b82f6;
+  }
+
+  html, body {
+    overscroll-behavior-y: none; /* Previene il pull-to-refresh su mobile */
+    -webkit-tap-highlight-color: transparent; /* Rimuove lo sfondo blu al tap sui bottoni su mobile */
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-accent: var(--accent);
+  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-legibility: var(--font-atkinson), sans-serif;
+  --font-cursive: var(--font-great-vibes), cursive;
+}
+
+.dark {
+  --background: #111111;
+  --foreground: #ededed;
+}
+
+/* Safe-area applicata su body con box-sizing: border-box così 100dvh non viene mai tagliato su iOS notch/PWA */
+body {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+html, body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Focus styles accessibili: outline visibile solo da tastiera (focus-visible) */
+input:focus-visible:not(.no-focus-ring),
+textarea:focus-visible:not(.no-focus-ring) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.no-focus-ring,
+.no-focus-ring:focus,
+.no-focus-ring:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Fix per la modalità monochrome scura dove l'accent è bianco */
+.accent-white .bg-accent.text-white,
+.accent-white .bg-accent .text-white,
+.accent-white .bg-accent .text-white\/70 {
+  color: #000000 !important;
+}
+
+.accent-white .bg-accent .bg-white\/20 {
+  background-color: rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Fix per i toggle (switch) attivati quando l'accent è bianco */
+.accent-white .bg-accent > span.bg-white {
+  background-color: #000000 !important;
+}
+
+textarea {
+  resize: none;
+}
+
+/* Scrollbar minimal (webkit browsers) */
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 4px;
+}
+
+/* Utility per nascondere la scrollbar orizzontale/verticale mantenendo lo scroll */
+.no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+  height: 0 !important;
+  width: 0 !important;
+}
+.no-scrollbar {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+/* Custom smooth scrollbar for modal containers */
+.modal-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+.modal-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.modal-scrollbar::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+  transition: background 0.2s ease;
+}
+.modal-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+.dark .modal-scrollbar::-webkit-scrollbar-thumb {
+  background: #404040;
+}
+.dark .modal-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #525252;
+}
+
+/* Bordo leggero e performante per la barra input a riposo / focus (niente repaint box-shadow pesanti) */
+@keyframes input-border-pulse {
+  0%, 100% {
+    border-color: color-mix(in srgb, var(--accent) 28%, transparent);
+  }
+  50% {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+}
+
+.animate-glow-border {
+  box-shadow: 0 2px 10px -2px color-mix(in srgb, var(--accent) 18%, transparent);
+  animation: input-border-pulse 4s infinite ease-in-out;
+}
+
+.animate-listening-glow {
+  border-color: color-mix(in srgb, var(--accent) 75%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent),
+    0 4px 20px -2px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+/* Animazione progressiva per i pallini PWA (GPU accelerated) */
+@keyframes pwa-story-fill {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+/* Onda sonora / Soundwave breathing per l'aura posteriore */
+@keyframes soundwave-pulse {
+  0%, 100% {
+    transform: scale(0.99);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1.025);
+    opacity: 0.8;
+  }
+}
+
+@keyframes soundwave-ambient {
+  0%, 100% {
+    transform: scale(0.985);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.015);
+    opacity: 0.9;
+  }
+}
+
+.animate-soundwave-pulse {
+  animation: soundwave-pulse 2.2s infinite ease-in-out;
+  will-change: transform, opacity;
+}
+
+.animate-soundwave-ambient {
+  animation: soundwave-ambient 2.2s infinite ease-in-out;
+  will-change: transform, opacity;
+}
+
+/* Impedisce lo zoom accidentale su doppio-tap per elementi interattivi (studio mode tokens) */
+.touch-manipulation {
+  touch-action: manipulation;
+}
+
+/* Sfondi foglio (Digital Paper Engine) */
+:root {
+  --paper-line-color: rgba(100, 116, 139, 0.16);
+  --paper-pitch: 30px;
+}
+
+.dark {
+  --paper-line-color: rgba(255, 255, 255, 0.08);
+}
+
+.paper-grid,
+.paper-lines {
+  background-attachment: local !important;
+  background-repeat: repeat;
+}
+
+.paper-grid {
+  background-image:
+    linear-gradient(to right, var(--paper-line-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--paper-line-color) 1px, transparent 1px);
+  background-size: var(--paper-pitch) var(--paper-pitch);
+}
+
+.paper-lines {
+  background-image: linear-gradient(to bottom, transparent calc(var(--paper-pitch) - 1px), var(--paper-line-color) var(--paper-pitch));
+  background-size: 100% var(--paper-pitch);
+}
+
+.paper-grid-small,
+.paper-lines-small {
+  --paper-pitch: 24px;
+}
+
+.paper-grid-medium,
+.paper-lines-medium {
+  --paper-pitch: 30px;
+}
+
+.paper-grid-large,
+.paper-lines-large {
+  --paper-pitch: 38px;
+}
+
+.paper-blank {
+  background-image: none !important;
+}
+
+/* Modulazione Contrasto Rigatura Foglio */
+.paper-contrast-subtle {
+  --paper-line-color: rgba(100, 116, 139, 0.08);
+}
+.dark .paper-contrast-subtle,
+.paper-contrast-subtle.dark {
+  --paper-line-color: rgba(255, 255, 255, 0.04);
+}
+
+.paper-contrast-standard {
+  --paper-line-color: rgba(100, 116, 139, 0.16);
+}
+.dark .paper-contrast-standard,
+.paper-contrast-standard.dark {
+  --paper-line-color: rgba(255, 255, 255, 0.08);
+}
+
+.paper-contrast-bold {
+  --paper-line-color: rgba(100, 116, 139, 0.28);
+}
+.dark .paper-contrast-bold,
+.paper-contrast-bold.dark {
+  --paper-line-color: rgba(255, 255, 255, 0.16);
+}
+
+/* Tonalità Foglio / Eye Care Sepia (armonia cromatica riga e sfondo) */
+.paper-tone-sepia.paper-contrast-subtle {
+  --paper-line-color: rgba(146, 112, 75, 0.09);
+}
+.paper-tone-sepia.paper-contrast-standard {
+  --paper-line-color: rgba(146, 112, 75, 0.17);
+}
+.paper-tone-sepia.paper-contrast-bold {
+  --paper-line-color: rgba(146, 112, 75, 0.28);
+}
+.dark .paper-tone-sepia.paper-contrast-subtle {
+  --paper-line-color: rgba(230, 210, 180, 0.05);
+}
+.dark .paper-tone-sepia.paper-contrast-standard {
+  --paper-line-color: rgba(230, 210, 180, 0.10);
+}
+.dark .paper-tone-sepia.paper-contrast-bold {
+  --paper-line-color: rgba(230, 210, 180, 0.18);
+}
+
+/* Sincronizzazione Tipografica Foglio Digitale per Modalità Ripasso (Vertical Rhythm) */
+.paper-grid .paper-ruled-content,
+.paper-lines .paper-ruled-content {
+  line-height: inherit;
+  font-size: inherit;
+}
+
+.paper-grid .paper-ruled-content > :first-child,
+.paper-lines .paper-ruled-content > :first-child {
+  margin-top: 0 !important;
+}
+
+.paper-grid .paper-ruled-content .markdown-paragraph,
+.paper-lines .paper-ruled-content .markdown-paragraph,
+.paper-grid .paper-ruled-content p,
+.paper-lines .paper-ruled-content p {
+  line-height: inherit !important;
+  font-size: inherit !important;
+  margin-top: 0 !important;
+  margin-bottom: var(--paper-pitch) !important;
+}
+
+.paper-grid .paper-ruled-content h1,
+.paper-lines .paper-ruled-content h1,
+.paper-grid .paper-ruled-content h2,
+.paper-lines .paper-ruled-content h2,
+.paper-grid .paper-ruled-content h3,
+.paper-lines .paper-ruled-content h3,
+.paper-grid .paper-ruled-content h4,
+.paper-lines .paper-ruled-content h4 {
+  line-height: var(--paper-pitch) !important;
+  margin-top: var(--paper-pitch) !important;
+  margin-bottom: 0 !important;
+}
+
+.paper-grid .paper-ruled-content h1,
+.paper-lines .paper-ruled-content h1 {
+  font-size: 1.25em !important;
+  font-weight: 800 !important;
+}
+
+.paper-grid .paper-ruled-content h2,
+.paper-lines .paper-ruled-content h2 {
+  font-size: 1.15em !important;
+  font-weight: 700 !important;
+}
+
+.paper-grid .paper-ruled-content h3,
+.paper-lines .paper-ruled-content h3,
+.paper-grid .paper-ruled-content h4,
+.paper-lines .paper-ruled-content h4 {
+  font-size: 1.05em !important;
+  font-weight: 600 !important;
+}
+
+.paper-grid .paper-ruled-content ul,
+.paper-lines .paper-ruled-content ul,
+.paper-grid .paper-ruled-content ol,
+.paper-lines .paper-ruled-content ol {
+  margin-top: 0 !important;
+  margin-bottom: var(--paper-pitch) !important;
+  padding-left: 1.5rem !important;
+}
+
+.paper-grid .paper-ruled-content li,
+.paper-lines .paper-ruled-content li {
+  line-height: inherit !important;
+  font-size: inherit !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+.paper-grid .paper-ruled-content blockquote,
+.paper-lines .paper-ruled-content blockquote {
+  line-height: inherit !important;
+  font-size: inherit !important;
+  margin-top: var(--paper-pitch) !important;
+  margin-bottom: var(--paper-pitch) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.paper-grid .paper-ruled-content pre,
+.paper-lines .paper-ruled-content pre {
+  margin-top: var(--paper-pitch) !important;
+  margin-bottom: var(--paper-pitch) !important;
+  line-height: var(--paper-pitch) !important;
+}
+
+.paper-grid .paper-ruled-content hr,
+.paper-lines .paper-ruled-content hr {
+  margin-top: calc(var(--paper-pitch) / 2) !important;
+  margin-bottom: calc(var(--paper-pitch) / 2) !important;
+}
+
+.paper-grid .paper-ruled-content .katex-display,
+.paper-lines .paper-ruled-content .katex-display {
+  margin-top: var(--paper-pitch) !important;
+  margin-bottom: var(--paper-pitch) !important;
+}
+
+/* Biomes Animations */
+@keyframes shimmer {
+  0% {
+    transform: translateX(-150%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(200%) skewX(-20deg);
+  }
+}
+
+.animate-shimmer {
+  animation: shimmer 3s infinite linear;
+}
+
+@keyframes energy-flow {
+  0%, 100% {
+    border-color: color-mix(in srgb, var(--biome-accent, var(--accent)) 80%, transparent);
+  }
+  50% {
+    border-color: color-mix(in srgb, var(--biome-accent, var(--accent)) 20%, transparent);
+  }
+}
+
+.animate-energy-flow {
+  animation: energy-flow 2s infinite ease-in-out;
+}
+
+/* Rispetta prefers-reduced-motion per tutte le animazioni CSS */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   OTTIMIZZAZIONE LAYOUT SMARTPHONE IN ORIZZONTALE (LANDSCAPE COMPACT: h <= 500px)
+   Risolve il problema dei contenuti tagliati su viewport orizzontali (es. 844x390, 896x414, 932x430)
+   mantenendo al 100% inalterata la visualizzazione verticale (390x844), tablet e desktop.
+   ========================================================================== */
+@media (max-height: 500px) and (orientation: landscape) {
+  .home-main-viewport {
+    padding-top: 0.375rem !important;
+    padding-bottom: 0.375rem !important;
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+
+  .home-top-tabs {
+    margin-bottom: 0.375rem !important;
+  }
+
+  .home-header-root {
+    padding-top: 0 !important;
+  }
+
+  .home-header-hero {
+    margin-top: 0.125rem !important;
+    margin-bottom: 0.375rem !important;
+  }
+
+  .home-logo-title {
+    font-size: 2.25rem !important;
+    line-height: 1.15 !important;
+  }
+
+  .home-rotating-title {
+    display: none !important;
+  }
+
+  .home-level-badge-btn {
+    margin-top: 0.25rem !important;
+    transform: scale(0.9) !important;
+    transform-origin: center top !important;
+  }
+
+  .home-input-card {
+    padding-top: 0.375rem !important;
+    padding-bottom: 0.375rem !important;
+    padding-left: 0.75rem !important;
+    padding-right: 0.5rem !important;
+  }
+
+  .home-input-btn {
+    width: 2.25rem !important;
+    height: 2.25rem !important;
+  }
+
+  .home-action-menu {
+    top: calc(100% + 0.5rem) !important;
+    max-height: 200px !important;
+    overflow-y: auto !important;
+  }
+
+  .home-notes-container {
+    margin-top: 0.5rem !important;
+  }
+
+  .home-notes-section-header {
+    margin-top: 0.25rem !important;
+    margin-bottom: 0.25rem !important;
+  }
+
+  .home-notes-scroll-container {
+    padding-bottom: 2rem !important;
+  }
+
+  .home-onboarding-grid {
+    margin-top: 0.75rem !important;
+    gap: 0.75rem !important;
+  }
+
+  .home-onboarding-icon {
+    width: 2.25rem !important;
+    height: 2.25rem !important;
+    margin-bottom: 0.25rem !important;
+  }
+
+  /* Editor e Modalità Studio in Landscape */
+  .editor-view-container {
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+  }
+
+  .editor-header-root {
+    padding-top: 0.25rem !important;
+    padding-bottom: 0.25rem !important;
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+  }
+
+  .editor-header-inner {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 0.5rem !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    width: 100% !important;
+  }
+
+  .editor-header-row1,
+  .editor-header-row2 {
+    display: contents !important;
+  }
+
+  .editor-header-title-group {
+    order: 1 !important;
+    flex: 0 1 auto !important;
+    max-width: 220px !important;
+    gap: 0.25rem !important;
+  }
+
+  .editor-header-back-btn {
+    padding: 0.25rem !important;
+    margin-left: -0.25rem !important;
+  }
+
+  .editor-header-back-btn svg {
+    width: 1.125rem !important;
+    height: 1.125rem !important;
+  }
+
+  .editor-header-title-text,
+  .editor-header-title-input {
+    font-size: 0.95rem !important;
+    line-height: 1.25rem !important;
+    max-width: 180px !important;
+  }
+
+  .editor-header-meta {
+    order: 2 !important;
+    padding-left: 0.25rem !important;
+    padding-bottom: 0 !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    gap: 0.375rem !important;
+  }
+
+  .editor-header-category-btn {
+    font-size: 0.7rem !important;
+    padding: 0.2rem 0.5rem !important;
+  }
+
+  .editor-header-actions {
+    order: 3 !important;
+    gap: 0.25rem !important;
+    margin-left: auto !important;
+  }
+
+  .editor-header-actions button {
+    padding: 0.25rem !important;
+  }
+
+  .editor-header-actions svg {
+    width: 0.95rem !important;
+    height: 0.95rem !important;
+  }
+
+  .editor-header-mode-toggle {
+    order: 4 !important;
+    padding: 0.125rem !important;
+    transform: scale(0.9) !important;
+    transform-origin: right center !important;
+  }
+
+  .editor-header-mode-toggle button {
+    padding: 0.2rem 0.5rem !important;
+    font-size: 0.75rem !important;
+  }
+
+  .editor-study-subbar {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding-top: 0.125rem !important;
+    padding-bottom: 0.125rem !important;
+    border-top: 1px solid rgba(0, 0, 0, 0.05) !important;
+    margin-top: 0.125rem !important;
+    gap: 0.5rem !important;
+  }
+
+  .dark .editor-study-subbar {
+    border-top-color: rgba(255, 255, 255, 0.05) !important;
+  }
+
+  .editor-study-controls {
+    display: contents !important;
+  }
+
+  .editor-study-methods {
+    order: 1 !important;
+    flex: 0 0 auto !important;
+    padding-bottom: 0 !important;
+    gap: 0.25rem !important;
+  }
+
+  .editor-study-methods button {
+    padding: 0.2rem 0.5rem !important;
+    font-size: 0.75rem !important;
+    line-height: 1rem !important;
+    white-space: nowrap !important;
+  }
+
+  .editor-study-progress {
+    order: 2 !important;
+    flex: 0 1 110px !important;
+    min-width: 50px !important;
+    max-width: 120px !important;
+    padding-bottom: 0 !important;
+    gap: 0.25rem !important;
+    margin: 0 0.25rem !important;
+  }
+
+  /* Punta solo alla track della barra e non al contenitore flex con lo span 0/5 */
+  .editor-study-progress-track {
+    height: 3px !important;
+  }
+
+  .editor-study-progress span {
+    font-size: 0.65rem !important;
+    min-width: 2rem !important;
+  }
+
+  .editor-study-actions {
+    order: 3 !important;
+    gap: 0.25rem !important;
+    flex-shrink: 0 !important;
+  }
+
+  .editor-study-actions button {
+    padding: 0.25rem 0.375rem !important;
+    font-size: 0.75rem !important;
+  }
+
+  .editor-study-actions svg {
+    width: 0.95rem !important;
+    height: 0.95rem !important;
+  }
+
+  .editor-focus-label {
+    display: none !important;
+  }
+
+  .editor-toolbar-wrapper {
+    margin-bottom: 0.25rem !important;
+  }
+
+  .editor-toolbar-root {
+    padding: 0.25rem 0.5rem !important;
+    gap: 0.125rem !important;
+    border-radius: 0.75rem !important;
+  }
+
+  .editor-toolbar-root button {
+    padding: 0.2rem 0.375rem !important;
+    border-radius: 0.5rem !important;
+  }
+
+  .editor-toolbar-root svg {
+    width: 0.95rem !important;
+    height: 0.95rem !important;
+  }
+
+  .editor-toolbar-divider {
+    height: 1.125rem !important;
+    margin: 0 0.125rem !important;
+  }
+
+  .active-recall-token {
+    word-break: break-word !important;
+    overflow-wrap: break-word !important;
+    max-width: 100% !important;
+  }
+
+  .active-recall-srs-popup {
+    padding: 0.25rem !important;
+    gap: 0.25rem !important;
+    border-radius: 0.625rem !important;
+  }
+
+  .active-recall-srs-popup button {
+    padding: 0.25rem 0.5rem !important;
+    font-size: 0.75rem !important;
+    line-height: 1rem !important;
+    border-radius: 0.5rem !important;
+  }
+
+  .editor-srs-completion-bar {
+    bottom: 0.5rem !important;
+    padding-bottom: 0.25rem !important;
+  }
+
+  .editor-srs-completion-card {
+    padding: 0.375rem 0.75rem !important;
+    gap: 0.25rem !important;
+    border-radius: 1rem !important;
+  }
+
+  .editor-srs-completion-title {
+    font-size: 0.65rem !important;
+    margin-bottom: 0 !important;
+  }
+
+  .editor-srs-completion-buttons {
+    gap: 0.375rem !important;
+  }
+
+  .editor-srs-completion-buttons button {
+    padding: 0.25rem 0.5rem !important;
+    font-size: 0.75rem !important;
+    border-radius: 0.5rem !important;
+  }
+
+  .editor-srs-completion-buttons button span:last-child {
+    font-size: 0.6rem !important;
+  }
+
+  .editor-selection-menu {
+    padding: 0 0.5rem !important;
+  }
+
+  .editor-selection-buttons button {
+    padding: 0.25rem 0.625rem !important;
+    font-size: 0.75rem !important;
+  }
+
+  .editor-paper-modal-container {
+    padding: 0.5rem !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .editor-paper-modal-dialog {
+    max-height: 94vh !important;
+    padding: 0.75rem !important;
+    gap: 0.5rem !important;
+  }
+
+  .editor-scroll-area {
+    padding-bottom: 2.5rem !important;
+  }
+
+  /* Mantieni intatto il padding-top di Paper Rhythm su fogli a righe/quadretti;
+     riduci solo su foglio bianco e lascia spazio in fondo per la barra SRS */
+  .paper-blank .editor-study-content,
+  .paper-blank .editor-textarea {
+    padding-top: 0.75rem !important;
+  }
+
+  .editor-study-content,
+  .editor-textarea {
+    min-height: 160px !important;
+    padding-bottom: 6.5rem !important;
+  }
+}
+
+/* ==========================================================================
+   STAMPA / ESPORTAZIONE PDF PULITA MULTI-PAGINA
+   Rimuove vincoli 100dvh/overflow-hidden e nasconde controlli UI non stampabili.
+   ========================================================================== */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+    display: block !important;
+  }
+
+  main,
+  .editor-view-container,
+  .editor-scroll-area,
+  #editor-scroll-container {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: transparent !important;
+  }
+
+  .editor-header-root,
+  .editor-toolbar-wrapper,
+  .editor-srs-completion-bar,
+  .editor-selection-menu,
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+
+  .editor-textarea {
+    border: none !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    color: #111827 !important;
+  }
+
+  .editor-study-content {
+    padding: 0 !important;
+    min-height: 0 !important;
+    color: #111827 !important;
+  }
+
+  h1, h2, h3, h4, pre, blockquote, table {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

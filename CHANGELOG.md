@@ -1,0 +1,33 @@
+# Changelog
+
+All notable changes to **Memo Male** are documented in this file.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.9.9] — 2026-12-21
+
+Pre-release open-source candidate under the **MIT License** ahead of `v1.0.0`.
+
+### Added
+- **Open Source Kit**: `LICENSE` (MIT), bilingual documentation (`README.md` + `README.it.md`), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, GitHub Issue/PR templates, and GitHub Actions CI (`typecheck`, `lint`, `test`, `build`).
+- **Centralized App Configuration**: `src/config/appConfig.ts` with release version, official repository/issues links, and author credits.
+- **Markdown Export & Copy in Editor**: connected `Esporta Markdown (.md)` and `Copia Markdown` directly in the Editor Share menu alongside JSON (with category metadata) and clean multi-page PDF printing (`@media print`).
+- **Offline OCR Caching**: Workbox `CacheFirst` runtime caching (30 days) for Tesseract.js WASM core and language dictionaries after first use.
+- **Native PWA Install & Safe Updates**: `beforeinstallprompt` 1-click install support, OS-aware install guide with compressed `.webp` visuals, and non-disruptive Service Worker update toast (`usePwaUpdateToast`).
+- **Automated Vitest Test Suite**: unit and contract tests covering SM-2 scheduling, tokenizer/NLP/Focus Reader, import sanitization, `settingsStore` validation, XP/biomes/rewards, and Paper Rhythm CSS↔TS alignment.
+- **Security Headers**: balanced `Content-Security-Policy` in `next.config.ts` alongside `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and `Permissions-Policy`.
+
+### Changed
+- **Upgraded Stack**: Next.js `16.5.3`, React `19.3.1`, Tailwind CSS `4.3.5`, Zustand `5.1.0`, KaTeX `0.19.1`, Lucide React `1.94.0`, Sonner `2.0.8`.
+- **Clean First-Launch Onboarding**: fresh installs now seed only the polished **Tutorial** note + default categories (removed demo note injection and legacy `v1`/`v5` re-seeding, preserving existing IndexedDB user data).
+- **Performance & Bundle Splitting**: lazy-loaded `SettingsPanel`, `StatsSection`, and `HomeNewsTab` via `next/dynamic`, added atomic Zustand selectors on `useNotesStore` and `useSettingsStore`, and memoized `useEditorLogic`.
+- **WCAG AA Accessibility & Mobile UX**: upgraded biome and badge light-mode contrast, eliminated nested interactive buttons in cards, added focus traps on dialogs, improved iOS safe-area handling (`body` `box-border` + `100dvh`), prevented iOS Safari search input auto-zoom, and refined landscape layout.
+
+### Fixed
+- **SM-2 Spaced Repetition**: fixed `+1g` off-by-one label bug, spring DST 23-hour overdue calculation, `repetition === 0` untouched vs lapsed distinction, and differentiated all 4 rating buttons (`Repeat`, `Hard`, `Good`, `Easy`) with `Number.isFinite` sanitization.
+- **Tokenizer & NLP**: fixed elisions adjacent to cloze/highlights (`l'[entropia]`, `l'==evidenziatore==`), numeric cloze (`[1789]`, `[30]`), escaped brackets `\[...\]` without corrupting code/math blocks, English possessive handling (`John's`), link protection (`[Impostazioni](#settings)`), and Base64 image stripping prior to 60k NLP sampling.
+- **Editor & Study Mode**: fixed Focus/Zen Mode exit button, data loss on Back/unmount/OCR race conditions, inline Base64 WebP/PNG/JPEG image rendering (while blocking `image/svg+xml`), Focus Errori frozen snapshot, Hardcore Mode keyboard loop, Undo/Redo & formatting edge cases, and Tutorial LaTeX formula syntax.
+- **Storage & Backup**: preserved nullable streak/XP/backup fields in `importSettings`, serialized IndexedDB writes, recovered `memo_male_emergency_backup`, rejected corrupted `.json`/`.memo` files instead of importing raw text, and allowed valid empty-notes backups.
+- **Stats, Study Hub & News**: fixed `hardestNote.accuracy * 100` percentage, Heatmap word counting and DST day math, local SVG patterns replacing external assets, duplicate patch IDs, and demo XP anti-farming.
+
+### Removed
+- Removed `BetaVersionBadge`, unused `HomeReviewBanner` / `HomeBackupBanner` / `EditorContext`, legacy repo root scratch files, tracked generated service worker artifacts, and all personal email / deprecated social references.
