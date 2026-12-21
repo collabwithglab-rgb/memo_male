@@ -54,5 +54,6 @@ next-env.d.ts
 # Tauri desktop build artifacts & private signing keys
 /src-tauri/target/
 /src-tauri/gen/schemas/
+/src-tauri/tauri.release.generated.json
 *.key
 *.key.pub

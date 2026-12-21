@@ -283,18 +283,19 @@ export const NEWS_POSTS: NewsPost[] = [
   },
   {
     id: 5,
-    title: 'Memo Male v0.9.9 Open Source: cosa c’è già e dove stiamo andando 🚀',
+    title: 'Memo Male v1.0.0 Open Source: la prima release stabile 🚀',
     pinned: false,
     category: 'Sviluppo & Novità',
     readTime: '3 min',
     preview:
-      'La prima release stabile Open Source (MIT): Spaced Repetition SM-2, Study Hub, 11 Biomi nel Profilo, OCR locale con cache offline ed export Markdown/JSON/PDF.',
+      'La prima release stabile Open Source (MIT): PWA + App Desktop nativa Tauri v2, Spaced Repetition SM-2, Study Hub, 11 Biomi nel Profilo, OCR locale ed export Markdown/JSON/PDF.',
     content: (
       <div className="space-y-4">
         <p>
-          Con <strong>Memo Male v0.9.9</strong> il progetto si prepara al traguardo 1.0 come progetto{' '}
-          <strong>Open Source con licenza MIT</strong>. Ecco le funzionalità stabili già pronte
-          nell&apos;app:
+          Con <strong>Memo Male v1.0.0</strong> il progetto raggiunge ufficialmente il traguardo 1.0
+          come progetto <strong>Open Source con licenza MIT</strong>, disponibile come PWA
+          mobile/web e come <strong>App Desktop nativa</strong> per Windows, macOS e Linux. Ecco le
+          funzionalità stabili già pronte nell&apos;app:
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 my-3">
@@ -370,11 +371,20 @@ export const NEWS_POSTS: NewsPost[] = [
             className="text-accent hover:underline font-bold"
           >
             X ({AUTHOR.xHandle})
+          </a>{' '}
+          e scopri gli altri miei progetti su{' '}
+          <a
+            href={AUTHOR.website}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-accent hover:underline font-bold"
+          >
+            {AUTHOR.websiteLabel}
           </a>
           .
         </p>
         <ArticleActionCTA
-          badge="Memo Male v0.9.9"
+          badge="Memo Male v1.0.0"
           title="Esplora la release stabile Open Source"
           description="Prova subito l'editor, le formule KaTeX, lo Study Hub e il Cammino della Conoscenza."
           buttonText="Torna alla Dashboard"
@@ -635,9 +645,43 @@ export const NEWS_POSTS: NewsPost[] = [
 
 export const PATCH_POSTS: PatchPost[] = [
   {
+    id: 8,
+    title: 'Release v1.0.0 — Lancio Stabile Open Source (PWA + App Desktop)',
+    pinned: true,
+    preview: 'Prima release stabile 1.0: App Desktop nativa Tauri v2, auto-updater PWA/Desktop e sito portfolio collegato.',
+    content: (
+      <div className="leading-relaxed">
+        <span className="text-emerald-400">release(v1.0.0):</span> prima versione stabile di Memo
+        Male sotto <strong>Licenza MIT Open Source</strong>, pronta per lo studio quotidiano su
+        telefono, browser e desktop.<br />
+        <span className="text-blue-400">feat(desktop):</span> aggiunta l&apos;<strong>App Desktop
+        nativa Tauri v2</strong> per Windows (<code>.exe</code>/<code>.msi</code>), macOS (
+        <code>.dmg</code> Apple Silicon &amp; Intel) e Linux (<code>.AppImage</code>/
+        <code>.deb</code>) con protezione istanza singola e auto-updater firmato da GitHub Releases.<br />
+        <span className="text-purple-400">feat(updater &amp; pwa):</span> controllo aggiornamenti
+        automatico al ritorno sull&apos;app, al ripristino della connessione e ogni 30 minuti,
+        pulsante manuale <em>&ldquo;Controlla aggiornamenti&rdquo;</em> nelle Impostazioni e
+        apertura nativa dei file (<code>.md</code>, <code>.txt</code>, <code>.json</code>,{' '}
+        <code>.memo</code>) tramite File Handling API.<br />
+        <span className="text-amber-400">docs(credits):</span> collegato il sito portfolio
+        ufficiale{' '}
+        <a
+          href={AUTHOR.website}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-accent hover:underline font-semibold"
+        >
+          {AUTHOR.websiteLabel}
+        </a>{' '}
+        nei crediti di Impostazioni, Privacy, Supporto e README, e aggiornati i workflow GitHub
+        Actions a Node 24.
+      </div>
+    ),
+  },
+  {
     id: 1,
     title: 'Release v0.9.9 — Revamp Completo & Release Candidate Open Source',
-    pinned: true,
+    pinned: false,
     preview: 'Release candidate Open Source (Licenza MIT) di Memo Male.',
     content: (
       <div className="leading-relaxed">
@@ -759,7 +803,7 @@ export const PATCH_POSTS: PatchPost[] = [
         <span className="text-blue-400">feat(pwa):</span> supporto Progressive Web App offline e
         tema scuro adattivo.<br />
         <span className="text-gray-500 mt-2 block">
-          {'// Dalle prime basi sperimentali fino alla v0.9.9 Open Source.'}
+          {'// Dalle prime basi sperimentali fino alla v1.0.0 Open Source.'}
         </span>
       </div>
     ),
@@ -769,12 +813,12 @@ export const PATCH_POSTS: PatchPost[] = [
 export const PROMPT_PARTS = [
   { text: 'memomale', className: 'text-emerald-400 font-bold' },
   { text: '@', className: 'text-gray-400 mx-0.5' },
-  { text: 'v0.9.9', className: 'text-blue-400 font-bold' },
+  { text: 'v1.0.0', className: 'text-blue-400 font-bold' },
   { text: ':$ ', className: 'text-gray-400 ml-0.5 mr-1' },
 ];
 
 export const FUNNY_EGGS = [
-  'che ne pensi di questa v0.9.9?',
+  'che ne pensi di questa v1.0.0?',
   'open source & 100% offline :D',
   'niente più riletture passive!',
   'active recall + SM-2 = combo perfetta',

@@ -9,10 +9,10 @@ This version has breaking changes — APIs, conventions, and file structure may 
 # Memo Male — Linee Guida di Progetto & Roadmap per Agenti
 
 ## 1. Stato attuale e Deploy
-- **Versione attuale:** `0.9.9` (pre-release open source con licenza **MIT**).
+- **Versione attuale:** `1.0.0` (release stabile open source con licenza **MIT**).
 - **Repository pubblico:** `https://github.com/collabwithglab-rgb/memo_male`
 - **Branch di produzione:** `public` (Vercel fa auto-deploy Production da `public` su `https://memo-male.vercel.app`).
-- **Configurazione centralizzata:** tutte le costanti di versione, link ufficiali e crediti autore vivono in `src/config/appConfig.ts`.
+- **Configurazione centralizzata:** tutte le costanti di versione, link ufficiali (incluso portfolio `https://giuseppz.vercel.app`) e crediti autore vivono in `src/config/appConfig.ts`.
 
 ## 2. Architettura Dual-Target (PWA Mobile/Web + App Desktop Tauri v2)
 - **Web / PWA (Vercel):**
@@ -27,33 +27,25 @@ This version has breaking changes — APIs, conventions, and file structure may 
   - **PWA/Web:** check automatico all'avvio, al ritorno in primo piano/focus (cooldown 5 min), al ritorno online (cooldown 1 min) e ogni 30 min + controllo manuale in `src/components/SettingsPanel.tsx`.
   - **Desktop Tauri:** check automatico via `tauri-plugin-updater` su `https://github.com/collabwithglab-rgb/memo_male/releases/latest/download/latest.json`, download con progresso e riavvio tramite `tauri-plugin-process`.
 
-## 3. Release Desktop Firmata & Auto-Updater (da configurare per la prima GitHub Release)
-Il workflow `.github/workflows/release-desktop.yml` compila in parallelo Windows (`.exe`/`.msi`), macOS (`arm64` + `x64` `.dmg`) e Linux (`.deb`/`.AppImage`) al push di un tag `v*.*.*` o tramite `workflow_dispatch`, creando una bozza di GitHub Release.
+## 3. Release Desktop Firmata & Auto-Updater (configurato dalla `v1.0.0`)
+Il workflow `.github/workflows/release-desktop.yml` (con `actions/checkout@v7`, `actions/setup-node@v7` e `tauri-apps/tauri-action@v1`) compila in parallelo Windows (`.exe`/`.msi`), macOS (`arm64` + `x64` `.dmg`) e Linux (`.deb`/`.AppImage`) al push di un tag `v*.*.*` o tramite `workflow_dispatch`, generando `latest.json` firmato (`uploadUpdaterJson: true`, `updaterJsonPreferNsis: true`) e una bozza di GitHub Release.
 
-Per attivare la firma crittografica e generare automaticamente `latest.json` per l'auto-updater desktop:
-1. Generare la coppia di chiavi **fuori dal repository** (mai salvare o committare chiavi private nel repo):
-   `npx tauri signer generate -w <percorso-esterno-al-repo>/memo-male.key`
-2. Configurare su GitHub (`Settings → Secrets and variables → Actions`):
-   - **Secret** `TAURI_SIGNING_PRIVATE_KEY`: contenuto del file privato `.key` (e opzionale **Secret** `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` se protetta da password).
-   - **Variable** `TAURI_UPDATER_PUBKEY`: contenuto del file pubblico `.key.pub`.
-3. Il workflow inietta automaticamente `TAURI_UPDATER_PUBKEY` in `src-tauri/tauri.release.conf.json` durante la build firmata. Senza questi segreti, le build locali (`npm run tauri:build`) e open-source continuano comunque a compilare senza errori.
+Chiavi configurate su GitHub (`Settings → Secrets and variables → Actions`):
+- **Secret** `TAURI_SIGNING_PRIVATE_KEY` (la chiave privata locale vive **fuori dal repository** in `%USERPROFILE%\.tauri\memo-male.key` — non salvarla né committarla mai nel repo).
+- **Variable** `TAURI_UPDATER_PUBKEY` (chiave pubblica corrispondente `.key.pub`), iniettata automaticamente in `src-tauri/tauri.release.generated.json` (gitignored) durante la build firmata.
 
-## 4. Checklist pronta per il rilascio `v1.0.0`
-Quando il sito portfolio personale dell'autore sarà pronto:
-1. Aggiungere l'URL del sito portfolio in `src/config/appConfig.ts` e collegarlo nei crediti di:
-   - `src/components/SettingsPanel.tsx`
-   - `src/components/home/HomePrivacyTab.tsx`
-   - `src/components/home/HomeSupportTab.tsx`
-   - `README.md` e `README.it.md`
-2. Aggiornare la versione a `1.0.0` in tutti i punti allineati:
+Senza questi segreti, le build locali (`npm run tauri:build`) e i fork open source continuano comunque a compilare senza errori.
+
+## 4. Checklist per future release `v1.x.y`
+1. Aggiornare la versione in tutti i punti allineati:
    - `package.json` e `package-lock.json`
    - `src/config/appConfig.ts` (`APP_VERSION`)
    - `src-tauri/tauri.conf.json` (`version`)
    - `src-tauri/Cargo.toml` (`version`) + `src-tauri/Cargo.lock`
-   - `src/data/newsData.tsx` (nuova voce release `v1.0.0`)
-   - `CHANGELOG.md`, `README.md`, `README.it.md`, `SECURITY.md`
-3. Aggiornare le versioni delle GitHub Actions (`actions/checkout` e `actions/setup-node`) in `.github/workflows/ci.yml` e `.github/workflows/release-desktop.yml` per rimuovere l'avviso di deprecazione Node 20.
-4. Eseguire la checklist di verifica completa, creare il tag `v1.0.0` e pubblicare la GitHub Release Desktop (con chiavi updater configurate al punto 3).
+   - `src/data/newsData.tsx` (nuova voce in `PATCH_POSTS`)
+   - `CHANGELOG.md`, `README.md`, `README.it.md`, `SECURITY.md` (se cambia il supporto)
+2. Eseguire tutte le verifiche obbligatorie (sezione 5), fare commit e push su `public`, creare e pushare il tag `v1.x.y`.
+3. Attendere CI, deploy Vercel e build desktop multi-piattaforma su GitHub Actions, quindi pubblicare la bozza di GitHub Release come `latest` verificando `latest.json`.
 
 ## 5. Igiene Repository & Verifiche Obbligatorie Pre-Push
 - Il repository è **pubblico**: non committare mai email personali, percorsi assoluti locali, chiavi `.key`, `src-tauri/target/`, `out/`, `public/sw.js` o `public/workbox-*.js`.

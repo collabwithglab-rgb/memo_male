@@ -282,6 +282,9 @@ export const HomeSupportTab = memo(function HomeSupportTab({ onCrossLink }: Home
             </a>
           </p>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-gray-500 dark:text-neutral-400">
+            <a href={AUTHOR.website} target="_blank" rel="noopener noreferrer" className="hover:text-accent hover:underline font-medium">
+              Portfolio ({AUTHOR.websiteLabel})
+            </a>
             <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="hover:text-accent hover:underline">
               Repository GitHub
             </a>

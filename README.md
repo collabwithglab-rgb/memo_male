@@ -4,7 +4,7 @@
 
 ### *Offline-First Active Recall & Spaced Repetition (SM-2) Study Studio*
 
-[![Version](https://img.shields.io/badge/version-0.9.9-3b82f6.svg?style=for-the-badge)](https://github.com/collabwithglab-rgb/memo_male/releases)
+[![Version](https://img.shields.io/badge/version-1.0.0-3b82f6.svg?style=for-the-badge)](https://github.com/collabwithglab-rgb/memo_male/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg?style=for-the-badge)](./LICENSE)
 [![CI](https://img.shields.io/github/actions/workflow/status/collabwithglab-rgb/memo_male/ci.yml?branch=public&style=for-the-badge&label=CI)](https://github.com/collabwithglab-rgb/memo_male/actions)
 [![Live Demo](https://img.shields.io/badge/Live_Demo-memo--male.vercel.app-8b5cf6.svg?style=for-the-badge)](https://memo-male.vercel.app)
@@ -161,6 +161,7 @@ Released under the **[MIT License](./LICENSE)** — Copyright &copy; 2026 **Gius
 
 Created by **Giuseppe Pappalardo**:
 
+- **Website / Portfolio**: [giuseppz.vercel.app](https://giuseppz.vercel.app)
 - **GitHub**: [collabwithglab-rgb](https://github.com/collabwithglab-rgb)
 - **X**: [@giuseppz_](https://x.com/giuseppz_)
 - **YouTube**: [@giuseppz](https://www.youtube.com/@giuseppz)

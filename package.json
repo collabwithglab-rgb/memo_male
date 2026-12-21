@@ -1,6 +1,6 @@
 {
   "name": "memo_male",
-  "version": "0.9.9",
+  "version": "1.0.0",
   "description": "Offline-first Active Recall & Spaced Repetition (SM-2) study studio PWA with Markdown, LaTeX, and local OCR.",
   "license": "MIT",
   "homepage": "https://memo-male.vercel.app",

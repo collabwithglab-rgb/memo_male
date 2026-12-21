@@ -3,6 +3,19 @@
 All notable changes to **Memo Male** are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] — 2026-12-21
+
+First stable open-source release under the **MIT License** (Web/PWA + Native Desktop Tauri v2).
+
+### Added
+- **Official Author Portfolio Integration**: added `https://giuseppz.vercel.app` to `src/config/appConfig.ts`, Settings, Privacy, Support, News, `README.md`, and `README.it.md`.
+- **Signed Desktop Releases & Auto-Updater**: configured Tauri v2 cryptographic signing keys and automated multi-platform GitHub Releases (Windows `.exe`/`.msi`, macOS `arm64`/`x64` `.dmg`, Linux `.AppImage`/`.deb`) with `latest.json` auto-update feed.
+- **Continuous Update Detection & PWA File Handling**: automatic update checks on launch, focus/visibility return, reconnect, and every 30 minutes, manual **"Controlla aggiornamenti"** button in Settings, and native `.md`/`.txt`/`.json`/`.memo` file handling (`window.launchQueue`).
+
+### Changed
+- **GitHub Actions Modernization**: upgraded `actions/checkout` and `actions/setup-node` to `v7` (native Node 24 runtime, removing Node 20 deprecation warnings) and `tauri-apps/tauri-action` to `v1` (`uploadUpdaterJson` + `updaterJsonPreferNsis: true`).
+- **Release Metadata & News**: bumped package, Tauri, Cargo, and app config versions to `1.0.0`, added the pinned `Release v1.0.0` entry in News/Patch notes, and updated `SECURITY.md` supported versions.
+
 ## [0.9.9] — 2026-12-21
 
 Pre-release open-source candidate under the **MIT License** ahead of `v1.0.0`.

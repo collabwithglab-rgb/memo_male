@@ -15,7 +15,7 @@ describe('fileImportUtils — Import & Sanitization', () => {
   it('accetta un backup JSON valido anche con notes: [] (ripristino categorie/impostazioni)', () => {
     const emptyBackup = JSON.stringify({
       app: 'memo_male',
-      version: '0.9.9',
+      version: '1.0.0',
       notes: [],
       categories: [{ id: 'cat_1', name: 'Fisica', color: 'blue', icon: 'Atom' }],
       settings: { accentColor: 'emerald' },

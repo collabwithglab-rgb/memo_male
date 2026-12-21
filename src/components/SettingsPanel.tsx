@@ -237,6 +237,9 @@ export const SettingsPanel = React.memo(function SettingsPanel() {
           <span>
             Creato da <strong className="text-gray-700 dark:text-neutral-200">{AUTHOR.name}</strong>
           </span>
+          <a href={AUTHOR.website} target="_blank" rel="noopener noreferrer" className="hover:text-accent hover:underline font-medium">
+            Portfolio ({AUTHOR.websiteLabel})
+          </a>
           <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="hover:text-accent hover:underline">
             GitHub
           </a>

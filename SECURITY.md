@@ -7,8 +7,8 @@ security updates.
 
 | Version | Supported |
 | :--- | :--- |
-| `0.9.9+` / `1.x` | Yes |
-| `< 0.9.9` (legacy) | No |
+| `1.x` | Yes |
+| `< 1.0.0` (pre-release / legacy) | No |
 
 ## Architecture Security Notes
 

@@ -212,6 +212,9 @@ export const HomePrivacyTab = memo(function HomePrivacyTab({ onCrossLink }: Home
               Buono Studio! :)
             </p>
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-sm text-gray-500 dark:text-neutral-400">
+              <a href={AUTHOR.website} target="_blank" rel="noopener noreferrer" className="text-emerald-600 dark:text-emerald-400 hover:underline font-medium">
+                Portfolio ({AUTHOR.websiteLabel})
+              </a>
               <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="text-emerald-600 dark:text-emerald-400 hover:underline font-medium">
                 GitHub
               </a>
