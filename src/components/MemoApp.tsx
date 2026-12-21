@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { toast } from 'sonner';
 import { useNotes } from '../hooks/useNotes';
 import { usePwaUpdateToast } from '../hooks/usePwaUpdateToast';
 import { HomeView } from './views/HomeView';
@@ -27,8 +28,43 @@ function AppLoadingSkeleton() {
 }
 
 export default function MemoApp() {
-  const { isLoaded, addOrUpdateNote } = useNotes();
+  const { isLoaded, addOrUpdateNote, importAnyFile } = useNotes();
   usePwaUpdateToast();
+
+  // Gestione apertura file nativa tramite PWA File Handling API (.md, .txt, .json, .memo)
+  useEffect(() => {
+    if (!isLoaded || typeof window === 'undefined') return;
+    const launchQueue = (
+      window as unknown as {
+        launchQueue?: {
+          setConsumer: (
+            consumer: (launchParams: {
+              files?: Array<{ getFile: () => Promise<File> }>;
+            }) => void | Promise<void>
+          ) => void;
+        };
+      }
+    ).launchQueue;
+
+    if (!launchQueue?.setConsumer) return;
+
+    launchQueue.setConsumer(async (launchParams) => {
+      if (!launchParams.files || launchParams.files.length === 0) return;
+      for (const handle of launchParams.files) {
+        try {
+          const file = await handle.getFile();
+          const result = await importAnyFile(file);
+          if (result.success) {
+            toast.success(result.message);
+          } else {
+            toast.error(result.message);
+          }
+        } catch {
+          toast.error('Impossibile aprire il file selezionato.');
+        }
+      }
+    });
+  }, [isLoaded, importAnyFile]);
 
   const [appState, setAppState] = useState<'home' | 'editor'>('home');
   const [homeTab, setHomeTab] = useState<number>(0);

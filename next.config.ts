@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import withPWAInit from "@ducanh2912/next-pwa";
 
 const isDev = process.env.NODE_ENV === "development";
+const isTauriBuild = process.env.TAURI_BUILD === "1";
 
 const contentSecurityPolicy = [
   "default-src 'self'",
@@ -18,7 +19,7 @@ const contentSecurityPolicy = [
 
 const withPWA = withPWAInit({
   dest: "public",
-  disable: isDev,
+  disable: isDev || isTauriBuild,
   register: true,
   cacheOnFrontEndNav: true,
   aggressiveFrontEndNavCaching: true,
@@ -54,20 +55,29 @@ const withPWA = withPWAInit({
 
 const nextConfig: NextConfig = {
   turbopack: {},
-  async headers() {
-    return [
-      {
-        source: "/(.*)",
-        headers: [
-          { key: "Content-Security-Policy", value: contentSecurityPolicy },
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "X-Frame-Options", value: "SAMEORIGIN" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
-        ],
-      },
-    ];
-  },
+  ...(isTauriBuild
+    ? {
+        output: "export",
+        images: {
+          unoptimized: true,
+        },
+      }
+    : {
+        async headers() {
+          return [
+            {
+              source: "/(.*)",
+              headers: [
+                { key: "Content-Security-Policy", value: contentSecurityPolicy },
+                { key: "X-Content-Type-Options", value: "nosniff" },
+                { key: "X-Frame-Options", value: "SAMEORIGIN" },
+                { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+                { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
+              ],
+            },
+          ];
+        },
+      }),
 };
 
-export default withPWA(nextConfig);
+export default isTauriBuild ? nextConfig : withPWA(nextConfig);

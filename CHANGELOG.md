@@ -12,7 +12,8 @@ Pre-release open-source candidate under the **MIT License** ahead of `v1.0.0`.
 - **Centralized App Configuration**: `src/config/appConfig.ts` with release version, official repository/issues links, and author credits.
 - **Markdown Export & Copy in Editor**: connected `Esporta Markdown (.md)` and `Copia Markdown` directly in the Editor Share menu alongside JSON (with category metadata) and clean multi-page PDF printing (`@media print`).
 - **Offline OCR Caching**: Workbox `CacheFirst` runtime caching (30 days) for Tesseract.js WASM core and language dictionaries after first use.
-- **Native PWA Install & Safe Updates**: `beforeinstallprompt` 1-click install support, OS-aware install guide with compressed `.webp` visuals, and non-disruptive Service Worker update toast (`usePwaUpdateToast`).
+- **Native Desktop App (Tauri v2) & Cross-Platform Release Workflow**: added `src-tauri/` desktop shell (Windows/macOS/Linux) with single-instance guard, static export mode (`TAURI_BUILD=1`), `tauri-plugin-updater` auto-updater, and `.github/workflows/release-desktop.yml` for GitHub Releases installers.
+- **Automatic Update Detection (PWA + Desktop) & PWA Enhancements**: added automatic background/focus/online/periodic (30 min) update checks, a manual **"Controlla aggiornamenti"** button and runtime badge in Settings, PWA `file_handlers` (`window.launchQueue`) + `launch_handler`, OS-tailored install modal, and fixed re-install detection in `usePwaInstallState`.
 - **Automated Vitest Test Suite**: unit and contract tests covering SM-2 scheduling, tokenizer/NLP/Focus Reader, import sanitization, `settingsStore` validation, XP/biomes/rewards, and Paper Rhythm CSS↔TS alignment.
 - **Security Headers**: balanced `Content-Security-Policy` in `next.config.ts` alongside `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and `Permissions-Policy`.
 

@@ -1,8 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-
-const STORAGE_KEY_INSTALLED = 'memo_pwa_installed';
+import { isStandalonePwa, isTauriRuntime } from '@/utils/runtimeEnv';
 
 interface BeforeInstallPromptEvent extends Event {
   readonly platforms: string[];
@@ -27,9 +26,9 @@ function detectPlatform(): PwaPlatform {
 }
 
 /**
- * Hook per rilevare se l'app è già installata/in modalità standalone,
+ * Hook per rilevare se l'app è già installata (PWA standalone o Desktop Tauri),
  * catturare l'evento nativo `beforeinstallprompt` (Chrome/Edge/Android)
- * ed esporre un pulsante installazione stabile senza sparizioni improvvise.
+ * e gestire l'installazione 1-click senza bloccare reinstallazioni future.
  */
 export function usePwaInstallState() {
   const [isInstalled, setIsInstalled] = useState<boolean>(true);
@@ -40,39 +39,25 @@ export function usePwaInstallState() {
   useEffect(() => {
     setPlatform(detectPlatform());
 
-    const checkInstalled = () => {
-      try {
-        const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
-        const isIosStandalone =
-          'standalone' in window.navigator &&
-          (window.navigator as unknown as { standalone: boolean }).standalone === true;
-        const isAndroidApp = document.referrer.startsWith('android-app://');
-        const savedInstalled = localStorage.getItem(STORAGE_KEY_INSTALLED) === 'true';
-        return isStandalone || isIosStandalone || isAndroidApp || savedInstalled;
-      } catch {
-        return false;
-      }
-    };
+    // Se gira già nell'app Desktop Tauri o come PWA standalone, nascondi il prompt PWA
+    if (isTauriRuntime() || isStandalonePwa()) {
+      setIsInstalled(true);
+      return;
+    }
 
-    const installed = checkInstalled();
-    setIsInstalled(installed);
-    if (installed) return;
+    setIsInstalled(false);
 
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
       deferredPromptRef.current = e as BeforeInstallPromptEvent;
       setCanPromptInstall(true);
+      setIsInstalled(false);
     };
 
     const handleAppInstalled = () => {
       deferredPromptRef.current = null;
       setCanPromptInstall(false);
       setIsInstalled(true);
-      try {
-        localStorage.setItem(STORAGE_KEY_INSTALLED, 'true');
-      } catch {
-        // Ignora errori in modalità privata
-      }
     };
 
     const mediaQuery = window.matchMedia('(display-mode: standalone)');
@@ -105,11 +90,6 @@ export function usePwaInstallState() {
       setCanPromptInstall(false);
       if (outcome === 'accepted') {
         setIsInstalled(true);
-        try {
-          localStorage.setItem(STORAGE_KEY_INSTALLED, 'true');
-        } catch {
-          // Ignora errori storage
-        }
         return true;
       }
       return false;
@@ -121,11 +101,6 @@ export function usePwaInstallState() {
   const markAsInstalled = useCallback(() => {
     setIsInstalled(true);
     setCanPromptInstall(false);
-    try {
-      localStorage.setItem(STORAGE_KEY_INSTALLED, 'true');
-    } catch {
-      // Ignora errori storage
-    }
   }, []);
 
   return {

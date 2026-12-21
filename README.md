@@ -31,7 +31,7 @@ Passive rereading creates an *illusion of competence* — you recognize the word
 
 - 🔐 **Zero accounts, zero cloud servers, zero tracking**: all notes, categories, images, XP, and SM-2 schedules stay locally on your device in **IndexedDB**.
 - ⚡ **Zero friction**: write or paste your notes, wrap keywords in `[brackets]` (or let **Auto-Magic NLP** pick them for you), and start testing yourself immediately.
-- 📴 **Offline-first PWA**: installable on desktop, iOS, and Android with Workbox caching and safe non-disruptive update notifications.
+- 📴 **Offline-first Mobile PWA + Native Desktop App**: installable as a PWA on iOS/Android/browsers (with Workbox caching, File Handling API, and automatic update detection) and as a lightweight native **Tauri v2** desktop app (Windows/macOS/Linux) with built-in auto-updater.
 
 ---
 
@@ -95,6 +95,7 @@ Passive rereading creates an *illusion of competence* — you recognize the word
 - **State & Storage**: [Zustand 5](https://github.com/pmndrs/zustand) + [idb-keyval](https://github.com/jakearchibald/idb-keyval) (IndexedDB)
 - **Markdown & Math**: `react-markdown`, `remark-gfm`, `remark-math`, `rehype-katex`, `katex`
 - **OCR & PWA**: [Tesseract.js](https://tesseract.projectnaptha.com/) + `@ducanh2912/next-pwa` (Workbox)
+- **Desktop App**: [Tauri v2](https://v2.tauri.app/) (Rust + native WebView, single-instance guard, and GitHub Releases auto-updater)
 - **Testing & Quality**: [Vitest](https://vitest.dev/), ESLint, TypeScript (`tsc --noEmit`), GitHub Actions CI
 
 ---
@@ -123,6 +124,19 @@ npm test
 npm run build
 npm run start
 ```
+
+### Desktop App (Tauri v2 — Windows, macOS & Linux)
+Requires [Rust](https://www.rust-lang.org/tools/install) and platform WebView build tools (on Windows: WebView2 + Visual Studio C++ Build Tools; on macOS: Xcode Command Line Tools).
+
+```bash
+# Run desktop app in development mode
+npm run tauri:dev
+
+# Build native desktop installer (.exe/.msi on Windows, .dmg on macOS, .AppImage/.deb on Linux)
+npm run tauri:build
+```
+
+Automatic desktop updates are powered by `tauri-plugin-updater` via GitHub Releases (`.github/workflows/release-desktop.yml`) when `TAURI_SIGNING_PRIVATE_KEY` (repo secret) and `TAURI_UPDATER_PUBKEY` (repo variable) are configured.
 
 ---
 

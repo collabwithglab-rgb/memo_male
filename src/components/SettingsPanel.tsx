@@ -1,13 +1,32 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useSyncExternalStore, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Settings, Palette, GraduationCap, FolderTree, Database, SlidersHorizontal, ExternalLink } from 'lucide-react';
+import {
+  Settings,
+  Palette,
+  GraduationCap,
+  FolderTree,
+  Database,
+  SlidersHorizontal,
+  ExternalLink,
+  RefreshCw,
+  ArrowDownToLine,
+  Download,
+} from 'lucide-react';
 import { AppearanceSettings } from './settings/AppearanceSettings';
 import { StudySettings } from './settings/StudySettings';
 import { CategorySettings } from './settings/CategorySettings';
 import { StorageBackupSettings } from './settings/StorageBackupSettings';
+import { PwaTutorialModal } from './home/PwaTutorialModal';
 import { APP_NAME, APP_VERSION, AUTHOR, ISSUES_URL, REPO_URL } from '@/config/appConfig';
+import { getAppRuntimeKind, getAppRuntimeLabel } from '@/utils/runtimeEnv';
+import {
+  useAppUpdateState,
+  checkForAppUpdates,
+  applyAvailableUpdate,
+} from '@/hooks/usePwaUpdateToast';
+import { usePwaInstallState } from '@/hooks/usePwaInstallState';
 
 type SettingsTab = 'all' | 'appearance' | 'study' | 'categories' | 'backup';
 
@@ -25,8 +44,32 @@ const TABS: TabItem[] = [
   { id: 'backup', label: 'Dati & Backup', icon: Database },
 ];
 
+const emptySubscribe = () => () => {};
+
 export const SettingsPanel = React.memo(function SettingsPanel() {
   const [activeTab, setActiveTab] = useState<SettingsTab>('all');
+  const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
+
+  const runtimeLabel = useSyncExternalStore(
+    emptySubscribe,
+    () => getAppRuntimeLabel(getAppRuntimeKind()),
+    () => 'Browser Web'
+  );
+
+  const updateState = useAppUpdateState();
+  const { isInstalled, canPromptInstall, platform, triggerNativeInstall } = usePwaInstallState();
+
+  const handleInstallClick = useCallback(async () => {
+    if (canPromptInstall) {
+      const accepted = await triggerNativeInstall();
+      if (accepted) return;
+    }
+    setIsInstallModalOpen(true);
+  }, [canPromptInstall, triggerNativeInstall]);
+
+  const isChecking = updateState.status === 'checking';
+  const isDownloading = updateState.status === 'downloading';
+  const hasUpdateReady = updateState.status === 'available';
 
   return (
     <motion.div
@@ -123,14 +166,58 @@ export const SettingsPanel = React.memo(function SettingsPanel() {
         </AnimatePresence>
       </div>
 
-      {/* Footer Open Source & Crediti */}
-      <footer className="pt-6 pb-4 border-t border-gray-100 dark:border-neutral-800 text-center space-y-3">
+      {/* Footer App, Aggiornamenti, Open Source & Crediti */}
+      <footer className="pt-6 pb-4 border-t border-gray-100 dark:border-neutral-800 text-center space-y-4">
         <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-semibold text-gray-500 dark:text-neutral-400">
           <span className="px-2.5 py-0.5 rounded-full bg-gray-100 dark:bg-neutral-800 text-gray-700 dark:text-neutral-300 font-mono">
             {APP_NAME} v{APP_VERSION}
           </span>
+          <span className="px-2.5 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-800/50">
+            {runtimeLabel}
+          </span>
           <span>•</span>
           <span>Open Source (Licenza MIT)</span>
+        </div>
+
+        {/* Controllo aggiornamenti + Installazione dispositivo */}
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+          {hasUpdateReady ? (
+            <button
+              type="button"
+              onClick={() => void applyAvailableUpdate()}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-accent text-white hover:opacity-90 active:scale-[0.98] transition-all shadow-sm cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              {updateState.availableVersion
+                ? `Installa aggiornamento (v${updateState.availableVersion})`
+                : 'Installa nuova versione'}
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={isChecking || isDownloading}
+              onClick={() => void checkForAppUpdates({ manual: true })}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-gray-100 hover:bg-gray-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-gray-700 dark:text-neutral-200 transition-colors disabled:opacity-60 cursor-pointer"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isChecking || isDownloading ? 'animate-spin' : ''}`} />
+              {isDownloading
+                ? `Download aggiornamento${updateState.downloadProgress !== null ? ` (${updateState.downloadProgress}%)` : '...'}`
+                : isChecking
+                  ? 'Controllo aggiornamenti...'
+                  : 'Controlla aggiornamenti'}
+            </button>
+          )}
+
+          {!isInstalled && (
+            <button
+              type="button"
+              onClick={handleInstallClick}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60 transition-colors cursor-pointer"
+            >
+              <ArrowDownToLine className="w-3.5 h-3.5" />
+              Installa su questo dispositivo
+            </button>
+          )}
         </div>
 
         <p className="text-sm text-gray-500 dark:text-neutral-400 leading-relaxed">
@@ -164,6 +251,14 @@ export const SettingsPanel = React.memo(function SettingsPanel() {
           </a>
         </div>
       </footer>
+
+      <PwaTutorialModal
+        isOpen={isInstallModalOpen}
+        onClose={() => setIsInstallModalOpen(false)}
+        canPromptInstall={canPromptInstall}
+        platform={platform}
+        onTriggerNativeInstall={triggerNativeInstall}
+      />
     </motion.div>
   );
 });

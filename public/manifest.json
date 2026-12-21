@@ -7,6 +7,10 @@
   "start_url": "/",
   "id": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "launch_handler": {
+    "client_mode": ["focus-existing", "auto"]
+  },
   "background_color": "#ffffff",
   "theme_color": "#09090b",
   "orientation": "any",
@@ -24,6 +28,16 @@
           "type": "image/png"
         }
       ]
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "/",
+      "accept": {
+        "text/markdown": [".md", ".markdown"],
+        "text/plain": [".txt"],
+        "application/json": [".json", ".memo"]
+      }
     }
   ],
   "icons": [

@@ -25,7 +25,7 @@ La semplice rilettura crea una *falsa illusione di competenza*: riconosci le par
 
 - 🔐 **Zero registrazioni, zero server cloud, zero tracciamento**: tutti i tuoi appunti, categorie, immagini, XP e scadenze SM-2 restano esclusivamente sul tuo dispositivo in **IndexedDB**.
 - ⚡ **Zero attrito**: scrivi o incolla i tuoi appunti, racchiudi le parole chiave tra `[parentesi quadre]` (oppure lascia che **Auto-Magic NLP** le selezioni in automatico) e inizia subito a ripassare.
-- 📴 **PWA Offline-First**: installabile su desktop, iOS e Android con caching Workbox e notifiche di aggiornamento discrete che non interrompono mai la scrittura.
+- 📴 **PWA Offline-First per Telefono + App Desktop Nativa**: ottimizzata come PWA su iOS/Android (con caching Workbox, apertura file `.md`/`.json` e rilevamento automatico degli aggiornamenti) e disponibile come app desktop nativa leggera con **Tauri v2** (Windows/macOS/Linux) dotata di auto-updater integrato.
 
 ---
 
@@ -89,6 +89,7 @@ La semplice rilettura crea una *falsa illusione di competenza*: riconosci le par
 - **Stato e Storage**: [Zustand 5](https://github.com/pmndrs/zustand) + [idb-keyval](https://github.com/jakearchibald/idb-keyval) (IndexedDB)
 - **Markdown e Formule**: `react-markdown`, `remark-gfm`, `remark-math`, `rehype-katex`, `katex`
 - **OCR e PWA**: [Tesseract.js](https://tesseract.projectnaptha.com/) + `@ducanh2912/next-pwa` (Workbox)
+- **App Desktop**: [Tauri v2](https://v2.tauri.app/) (Rust + WebView nativa, protezione istanza singola e auto-updater da GitHub Releases)
 - **Test e Qualità**: [Vitest](https://vitest.dev/), ESLint, TypeScript (`tsc --noEmit`), GitHub Actions CI
 
 ---
@@ -117,6 +118,19 @@ npm test
 npm run build
 npm run start
 ```
+
+### App Desktop Nativa (Tauri v2 — Windows, macOS e Linux)
+Richiede [Rust](https://www.rust-lang.org/tools/install) e gli strumenti di sistema della piattaforma (su Windows: WebView2 + Visual Studio C++ Build Tools; su macOS: Xcode Command Line Tools).
+
+```bash
+# Avvio in modalità sviluppo desktop
+npm run tauri:dev
+
+# Compilazione installer desktop nativo (.exe/.msi su Windows, .dmg su macOS, .AppImage/.deb su Linux)
+npm run tauri:build
+```
+
+Gli aggiornamenti automatici dell'app desktop sono gestiti da `tauri-plugin-updater` tramite GitHub Releases (`.github/workflows/release-desktop.yml`) configurando `TAURI_SIGNING_PRIVATE_KEY` (Secret) e `TAURI_UPDATER_PUBKEY` (Variable) nel repository.
 
 ---
 
