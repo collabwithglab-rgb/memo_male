@@ -79,6 +79,8 @@ La semplice rilettura crea una *falsa illusione di competenza*: riconosci le par
 | <kbd>↑</kbd> / <kbd>↓</kbd> | <kbd>↑</kbd> / <kbd>↓</kbd> | Blocco precedente / successivo | Lettura a Blocchi |
 | <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> | <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> | Valutazione SM-2 finale (Ripeti / Difficile / Buono / Facile) | Fine Ripasso |
 | <kbd>Esc</kbd> | <kbd>Esc</kbd> | Chiudi popup, barra SRS, Focus Mode o modali | Globale |
+| <kbd>Ctrl</kbd> + <kbd>+</kbd> / <kbd>-</kbd> / <kbd>0</kbd> | <kbd>⌘</kbd> + <kbd>+</kbd> / <kbd>-</kbd> / <kbd>0</kbd> | Aumenta / riduci / ripristina zoom (anche `Ctrl` + rotellina) | App Desktop |
+| <kbd>F11</kbd> | <kbd>F11</kbd> | Attiva / disattiva schermo intero | App Desktop |
 
 ---
 

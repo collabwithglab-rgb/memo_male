@@ -19,7 +19,8 @@ import { StudySettings } from './settings/StudySettings';
 import { CategorySettings } from './settings/CategorySettings';
 import { StorageBackupSettings } from './settings/StorageBackupSettings';
 import { PwaTutorialModal } from './home/PwaTutorialModal';
-import { APP_NAME, APP_VERSION, AUTHOR, ISSUES_URL, REPO_URL } from '@/config/appConfig';
+import { AuthorSocialLinks } from './ui/AuthorSocialLinks';
+import { APP_NAME, APP_VERSION, AUTHOR, ISSUES_URL } from '@/config/appConfig';
 import { getAppRuntimeKind, getAppRuntimeLabel } from '@/utils/runtimeEnv';
 import {
   useAppUpdateState,
@@ -233,25 +234,11 @@ export const SettingsPanel = React.memo(function SettingsPanel() {
           </a>
         </p>
 
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-gray-500 dark:text-neutral-400 pt-1">
-          <span>
+        <div className="space-y-3 pt-1">
+          <p className="text-xs text-gray-500 dark:text-neutral-400">
             Creato da <strong className="text-gray-700 dark:text-neutral-200">{AUTHOR.name}</strong>
-          </span>
-          <a href={AUTHOR.website} target="_blank" rel="noopener noreferrer" className="hover:text-accent hover:underline font-medium">
-            Portfolio ({AUTHOR.websiteLabel})
-          </a>
-          <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="hover:text-accent hover:underline">
-            GitHub
-          </a>
-          <a href={AUTHOR.x} target="_blank" rel="noopener noreferrer" className="hover:text-accent hover:underline">
-            X ({AUTHOR.xHandle})
-          </a>
-          <a href={AUTHOR.youtube} target="_blank" rel="noopener noreferrer" className="hover:text-accent hover:underline">
-            YouTube ({AUTHOR.youtubeHandle})
-          </a>
-          <a href={AUTHOR.instagram} target="_blank" rel="noopener noreferrer" className="hover:text-accent hover:underline">
-            Instagram ({AUTHOR.instagramHandle})
-          </a>
+          </p>
+          <AuthorSocialLinks />
         </div>
       </footer>
 

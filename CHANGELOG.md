@@ -8,7 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 First stable open-source release under the **MIT License** (Web/PWA + Native Desktop Tauri v2).
 
 ### Added
-- **Official Author Portfolio Integration**: added `https://giuseppz.vercel.app` to `src/config/appConfig.ts`, Settings, Privacy, Support, News, `README.md`, and `README.it.md`.
+- **Official Author Portfolio Integration & Clean Icon Links**: added `https://giuseppz.vercel.app` to `src/config/appConfig.ts`, News, `README.md`, and `README.it.md`, and replaced text/handle links in Settings, Privacy, and Support footers with clean circular brand logo buttons with hover tooltips.
+- **Desktop Zoom & Fullscreen Controls**: added `Ctrl/⌘ +` / `-` / `0` (plus `Ctrl` + mouse wheel) persisted zoom and `F11` fullscreen toggle in the Tauri v2 desktop app (safely ignoring `AltGr` on Italian keyboards).
 - **Signed Desktop Releases & Auto-Updater**: configured Tauri v2 cryptographic signing keys and automated multi-platform GitHub Releases (Windows `.exe`/`.msi`, macOS `arm64`/`x64` `.dmg`, Linux `.AppImage`/`.deb`) with `latest.json` auto-update feed.
 - **Continuous Update Detection & PWA File Handling**: automatic update checks on launch, focus/visibility return, reconnect, and every 30 minutes, manual **"Controlla aggiornamenti"** button in Settings, and native `.md`/`.txt`/`.json`/`.memo` file handling (`window.launchQueue`).
 

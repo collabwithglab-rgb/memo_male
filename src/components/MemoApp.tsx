@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { toast } from 'sonner';
 import { useNotes } from '../hooks/useNotes';
 import { usePwaUpdateToast } from '../hooks/usePwaUpdateToast';
+import { useDesktopControls } from '../hooks/useDesktopControls';
 import { HomeView } from './views/HomeView';
 import { EditorView } from './views/EditorView';
 import { AnimatePresence } from 'framer-motion';
@@ -30,6 +31,7 @@ function AppLoadingSkeleton() {
 export default function MemoApp() {
   const { isLoaded, addOrUpdateNote, importAnyFile } = useNotes();
   usePwaUpdateToast();
+  useDesktopControls();
 
   // Gestione apertura file nativa tramite PWA File Handling API (.md, .txt, .json, .memo)
   useEffect(() => {

@@ -3,7 +3,8 @@
 import React, { memo } from 'react';
 import { motion } from 'framer-motion';
 import { HelpCircle, ExternalLink } from 'lucide-react';
-import { AUTHOR, ISSUES_URL, REPO_URL } from '@/config/appConfig';
+import { AuthorSocialLinks } from '@/components/ui/AuthorSocialLinks';
+import { ISSUES_URL } from '@/config/appConfig';
 
 export interface HomeSupportTabProps {
   onCrossLink: (tabIndex: number) => void;
@@ -281,23 +282,7 @@ export const HomeSupportTab = memo(function HomeSupportTab({ onCrossLink }: Home
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-gray-500 dark:text-neutral-400">
-            <a href={AUTHOR.website} target="_blank" rel="noopener noreferrer" className="hover:text-accent hover:underline font-medium">
-              Portfolio ({AUTHOR.websiteLabel})
-            </a>
-            <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="hover:text-accent hover:underline">
-              Repository GitHub
-            </a>
-            <a href={AUTHOR.x} target="_blank" rel="noopener noreferrer" className="hover:text-accent hover:underline">
-              X ({AUTHOR.xHandle})
-            </a>
-            <a href={AUTHOR.youtube} target="_blank" rel="noopener noreferrer" className="hover:text-accent hover:underline">
-              YouTube ({AUTHOR.youtubeHandle})
-            </a>
-            <a href={AUTHOR.instagram} target="_blank" rel="noopener noreferrer" className="hover:text-accent hover:underline">
-              Instagram ({AUTHOR.instagramHandle})
-            </a>
-          </div>
+          <AuthorSocialLinks className="pt-1" />
         </div>
       </div>
     </div>

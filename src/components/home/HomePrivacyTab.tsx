@@ -3,6 +3,7 @@
 import React, { memo } from 'react';
 import { motion } from 'framer-motion';
 import { Shield, ExternalLink } from 'lucide-react';
+import { AuthorSocialLinks } from '@/components/ui/AuthorSocialLinks';
 import { APP_NAME, APP_VERSION, AUTHOR, ISSUES_URL, REPO_URL } from '@/config/appConfig';
 
 export interface HomePrivacyTabProps {
@@ -207,27 +208,11 @@ export const HomePrivacyTab = memo(function HomePrivacyTab({ onCrossLink }: Home
             </a>
           </p>
 
-          <div className="pt-2">
-            <p className="font-semibold text-gray-900 dark:text-white text-lg mb-2">
+          <div className="pt-2 space-y-3">
+            <p className="font-semibold text-gray-900 dark:text-white text-lg">
               Buono Studio! :)
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-sm text-gray-500 dark:text-neutral-400">
-              <a href={AUTHOR.website} target="_blank" rel="noopener noreferrer" className="text-emerald-600 dark:text-emerald-400 hover:underline font-medium">
-                Portfolio ({AUTHOR.websiteLabel})
-              </a>
-              <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="text-emerald-600 dark:text-emerald-400 hover:underline font-medium">
-                GitHub
-              </a>
-              <a href={AUTHOR.x} target="_blank" rel="noopener noreferrer" className="text-emerald-600 dark:text-emerald-400 hover:underline font-medium">
-                X ({AUTHOR.xHandle})
-              </a>
-              <a href={AUTHOR.youtube} target="_blank" rel="noopener noreferrer" className="text-emerald-600 dark:text-emerald-400 hover:underline font-medium">
-                YouTube ({AUTHOR.youtubeHandle})
-              </a>
-              <a href={AUTHOR.instagram} target="_blank" rel="noopener noreferrer" className="text-emerald-600 dark:text-emerald-400 hover:underline font-medium">
-                Instagram ({AUTHOR.instagramHandle})
-              </a>
-            </div>
+            <AuthorSocialLinks tone="emerald" />
           </div>
         </div>
       </div>

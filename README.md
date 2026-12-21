@@ -85,6 +85,8 @@ Passive rereading creates an *illusion of competence* — you recognize the word
 | <kbd>↑</kbd> / <kbd>↓</kbd> | <kbd>↑</kbd> / <kbd>↓</kbd> | Previous / next paragraph block | Focus Reader |
 | <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> | <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> | Final SM-2 rating (Repeat / Hard / Good / Easy) | End of Review |
 | <kbd>Esc</kbd> | <kbd>Esc</kbd> | Close popups, SRS bar, Focus Mode, or modals | Global |
+| <kbd>Ctrl</kbd> + <kbd>+</kbd> / <kbd>-</kbd> / <kbd>0</kbd> | <kbd>⌘</kbd> + <kbd>+</kbd> / <kbd>-</kbd> / <kbd>0</kbd> | Zoom in / out / reset (also `Ctrl` + mouse wheel) | Desktop App |
+| <kbd>F11</kbd> | <kbd>F11</kbd> | Toggle fullscreen window | Desktop App |
 
 ---
 
