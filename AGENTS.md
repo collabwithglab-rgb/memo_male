@@ -1,7 +1,11 @@
 <!-- BEGIN:nextjs-agent-rules -->
-# This is NOT the Next.js you know
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
 <!-- END:nextjs-agent-rules -->
 
 ---
@@ -9,7 +13,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 # Memo Male — Linee Guida di Progetto & Roadmap per Agenti
 
 ## 1. Stato attuale e Deploy
-- **Versione attuale:** `1.0.0` (release stabile open source con licenza **MIT**).
+- **Versione attuale:** `1.0.1` (release stabile open source con licenza **MIT**).
 - **Repository pubblico:** `https://github.com/collabwithglab-rgb/memo_male`
 - **Branch di produzione:** `public` (Vercel fa auto-deploy Production da `public` su `https://memo-male.vercel.app`).
 - **Configurazione centralizzata:** tutte le costanti di versione, link ufficiali (incluso portfolio `https://giuseppz.vercel.app`) e crediti autore vivono in `src/config/appConfig.ts`.
@@ -56,3 +60,11 @@ Senza questi segreti, le build locali (`npm run tauri:build`) e i fork open sour
   - `npm test`
   - `npm run build`
   - (se si tocca configurazione Next/desktop) `npm run build:tauri-web`
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

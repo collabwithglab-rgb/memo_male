@@ -15,6 +15,7 @@ export type UpdateStatus =
 export interface AppUpdateSnapshot {
   status: UpdateStatus;
   availableVersion: string | null;
+  availableNotes: string | null;
   downloadProgress: number | null;
   lastCheckedAt: number | null;
   source: 'tauri' | 'pwa' | null;
@@ -42,6 +43,7 @@ interface TauriPendingUpdate {
 const INITIAL_SNAPSHOT: AppUpdateSnapshot = {
   status: 'idle',
   availableVersion: null,
+  availableNotes: null,
   downloadProgress: null,
   lastCheckedAt: null,
   source: null,
@@ -57,6 +59,22 @@ let activeRegistration: ServiceWorkerRegistration | null = null;
 let userRequestedReload = false;
 let toastShownKey: string | null = null;
 let inFlightCheck: Promise<UpdateStatus> | null = null;
+let inFlightManualRequested = false;
+
+/**
+ * Estrae una breve anteprima leggibile dalle note di rilascio dell'updater (es. markdown)
+ * per mostrarla nella notifica di aggiornamento disponibile.
+ */
+export function formatUpdateNotesPreview(body?: string | null, maxLength = 120): string | null {
+  if (!body) return null;
+  const firstLine = body
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^\s*(?:#{1,6}\s+|[-*•]\s+|\d+\.\s+)/, '').trim())
+    .find((line) => line.length > 0);
+  if (!firstLine) return null;
+  if (firstLine.length <= maxLength) return firstLine;
+  return `${firstLine.slice(0, Math.max(1, maxLength - 1)).trimEnd()}…`;
+}
 
 function emit(patch: Partial<AppUpdateSnapshot>) {
   snapshot = { ...snapshot, ...patch };
@@ -110,6 +128,7 @@ export function notifyPwaUpdateReady(waitingWorker: ServiceWorker, forceToast = 
     status: 'available',
     source: 'pwa',
     availableVersion: null,
+    availableNotes: null,
     errorMessage: null,
   });
 
@@ -132,10 +151,12 @@ export function notifyPwaUpdateReady(waitingWorker: ServiceWorker, forceToast = 
 
 function notifyTauriUpdateReady(update: TauriPendingUpdate, forceToast = false) {
   pendingTauriUpdate = update;
+  const trimmedNotes = update.body?.trim() || null;
   emit({
     status: 'available',
     source: 'tauri',
     availableVersion: update.version,
+    availableNotes: trimmedNotes,
     downloadProgress: null,
     errorMessage: null,
   });
@@ -144,9 +165,10 @@ function notifyTauriUpdateReady(update: TauriPendingUpdate, forceToast = false) 
   if (!forceToast && toastShownKey === key) return;
   toastShownKey = key;
 
+  const preview = formatUpdateNotesPreview(trimmedNotes);
   toast(`Nuova versione disponibile (v${update.version})`, {
     id: 'tauri-update-available',
-    description: `Installa l'aggiornamento dell'app desktop ${APP_NAME}.`,
+    description: preview ?? `Installa l'aggiornamento dell'app desktop ${APP_NAME}.`,
     duration: Infinity,
     action: {
       label: 'Installa e riavvia',
@@ -264,10 +286,11 @@ async function waitForInstallingWorker(worker: ServiceWorker, timeoutMs = 8000):
 
 async function runUpdateCheck(manual: boolean): Promise<UpdateStatus> {
   if (typeof window === 'undefined') return 'unsupported';
+  const shouldNotifyUser = () => manual || inFlightManualRequested;
 
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
     emit({ status: 'offline', errorMessage: null });
-    if (manual) {
+    if (shouldNotifyUser()) {
       toast.info('Sei offline', {
         description: 'Connettiti a internet per verificare eventuali aggiornamenti.',
       });
@@ -277,11 +300,11 @@ async function runUpdateCheck(manual: boolean): Promise<UpdateStatus> {
 
   // Se c'è già un aggiornamento pronto, mostralo subito senza ri-controllare
   if (pendingTauriUpdate && isTauriRuntime()) {
-    notifyTauriUpdateReady(pendingTauriUpdate, manual);
+    notifyTauriUpdateReady(pendingTauriUpdate, shouldNotifyUser());
     return 'available';
   }
   if (pendingSwWorker) {
-    notifyPwaUpdateReady(pendingSwWorker, manual);
+    notifyPwaUpdateReady(pendingSwWorker, shouldNotifyUser());
     return 'available';
   }
 
@@ -296,38 +319,40 @@ async function runUpdateCheck(manual: boolean): Promise<UpdateStatus> {
 
       if (update) {
         emit({ lastCheckedAt: now });
-        notifyTauriUpdateReady(update as unknown as TauriPendingUpdate, manual);
+        notifyTauriUpdateReady(update as unknown as TauriPendingUpdate, shouldNotifyUser());
         return 'available';
       }
 
       emit({
         status: 'up-to-date',
         availableVersion: null,
+        availableNotes: null,
         lastCheckedAt: now,
         source: 'tauri',
         errorMessage: null,
       });
 
-      if (manual) {
+      if (shouldNotifyUser()) {
         toast.success(`${APP_NAME} è già aggiornata`, {
           description: `Stai usando l'ultima versione desktop disponibile (v${APP_VERSION}).`,
         });
       }
       return 'up-to-date';
     } catch (err) {
+      const notify = shouldNotifyUser();
       const message = err instanceof Error ? err.message : 'Controllo aggiornamenti non riuscito';
       emit({
-        status: manual ? 'error' : 'idle',
+        status: notify ? 'error' : 'idle',
         lastCheckedAt: Date.now(),
         source: 'tauri',
-        errorMessage: manual ? message : null,
+        errorMessage: notify ? message : null,
       });
-      if (manual) {
+      if (notify) {
         toast.info('Nessun aggiornamento disponibile al momento', {
           description: `Versione attuale: v${APP_VERSION}. Riprova più tardi.`,
         });
       }
-      return manual ? 'error' : 'idle';
+      return notify ? 'error' : 'idle';
     }
   }
 
@@ -339,7 +364,7 @@ async function runUpdateCheck(manual: boolean): Promise<UpdateStatus> {
       source: 'pwa',
       errorMessage: null,
     });
-    if (manual) {
+    if (shouldNotifyUser()) {
       toast.info('Aggiornamenti gestiti dal browser', {
         description: `Versione in uso: v${APP_VERSION}. Ricarica la pagina per ottenere l'ultima build.`,
       });
@@ -358,7 +383,7 @@ async function runUpdateCheck(manual: boolean): Promise<UpdateStatus> {
         source: 'pwa',
         errorMessage: null,
       });
-      if (manual) {
+      if (shouldNotifyUser()) {
         toast.success(`${APP_NAME} v${APP_VERSION}`, {
           description: 'Gli aggiornamenti automatici offline sono attivi nella versione pubblicata/PWA.',
         });
@@ -368,7 +393,7 @@ async function runUpdateCheck(manual: boolean): Promise<UpdateStatus> {
 
     if (reg.waiting && navigator.serviceWorker.controller) {
       emit({ lastCheckedAt: Date.now() });
-      notifyPwaUpdateReady(reg.waiting, manual);
+      notifyPwaUpdateReady(reg.waiting, shouldNotifyUser());
       return 'available';
     }
 
@@ -376,7 +401,7 @@ async function runUpdateCheck(manual: boolean): Promise<UpdateStatus> {
 
     if (reg.waiting && navigator.serviceWorker.controller) {
       emit({ lastCheckedAt: Date.now() });
-      notifyPwaUpdateReady(reg.waiting, manual);
+      notifyPwaUpdateReady(reg.waiting, shouldNotifyUser());
       return 'available';
     }
 
@@ -386,7 +411,7 @@ async function runUpdateCheck(manual: boolean): Promise<UpdateStatus> {
         const readyWorker = reg.waiting ?? reg.installing;
         if (readyWorker) {
           emit({ lastCheckedAt: Date.now() });
-          notifyPwaUpdateReady(readyWorker, manual);
+          notifyPwaUpdateReady(readyWorker, shouldNotifyUser());
           return 'available';
         }
       }
@@ -395,31 +420,33 @@ async function runUpdateCheck(manual: boolean): Promise<UpdateStatus> {
     emit({
       status: 'up-to-date',
       availableVersion: null,
+      availableNotes: null,
       lastCheckedAt: Date.now(),
       source: 'pwa',
       errorMessage: null,
     });
 
-    if (manual) {
+    if (shouldNotifyUser()) {
       toast.success(`${APP_NAME} è già aggiornata`, {
         description: `Stai usando l'ultima versione disponibile (v${APP_VERSION}).`,
       });
     }
     return 'up-to-date';
   } catch (err) {
+    const notify = shouldNotifyUser();
     const message = err instanceof Error ? err.message : 'Controllo non riuscito';
     emit({
-      status: manual ? 'error' : 'idle',
+      status: notify ? 'error' : 'idle',
       lastCheckedAt: Date.now(),
       source: 'pwa',
-      errorMessage: manual ? message : null,
+      errorMessage: notify ? message : null,
     });
-    if (manual) {
+    if (notify) {
       toast.error('Impossibile controllare gli aggiornamenti', {
         description: 'Verifica la connessione e riprova fra qualche istante.',
       });
     }
-    return manual ? 'error' : 'idle';
+    return notify ? 'error' : 'idle';
   }
 }
 
@@ -428,10 +455,15 @@ async function runUpdateCheck(manual: boolean): Promise<UpdateStatus> {
  */
 export function checkForAppUpdates(options: { manual?: boolean } = {}): Promise<UpdateStatus> {
   const manual = Boolean(options.manual);
-  if (inFlightCheck) return inFlightCheck;
+  if (inFlightCheck) {
+    if (manual) inFlightManualRequested = true;
+    return inFlightCheck;
+  }
 
+  inFlightManualRequested = manual;
   inFlightCheck = runUpdateCheck(manual).finally(() => {
     inFlightCheck = null;
+    inFlightManualRequested = false;
   });
   return inFlightCheck;
 }
@@ -447,5 +479,6 @@ export function __resetAppUpdaterForTests() {
   userRequestedReload = false;
   toastShownKey = null;
   inFlightCheck = null;
+  inFlightManualRequested = false;
   listeners.clear();
 }

@@ -13,7 +13,6 @@ import {
   Share,
   MoreHorizontal,
   ListTodo,
-  Paperclip,
   Pen,
   Info,
   SquarePen,
@@ -78,14 +77,8 @@ export const NewsCard = memo(function NewsCard({ post, variant = 'article' }: Ne
   const [isFlipped, setIsFlipped] = useState(false);
   const [isDrawingMode, setIsDrawingMode] = useState(false);
   const [isStrikeMode, setIsStrikeMode] = useState(false);
-  const [showAttachment, setShowAttachment] = useState(false);
   const [showPanicNote, setShowPanicNote] = useState(false);
   const [panicText, setPanicText] = useState('');
-  const [showBocciato, setShowBocciato] = useState(false);
-  const [clickedOption, setClickedOption] = useState<'balbetta' | 'scena-muta' | null>(null);
-  const [isInterrogazione, setIsInterrogazione] = useState(false);
-  const [show30L, setShow30L] = useState(false);
-  const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
   const [isDrawing, setIsDrawing] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -136,26 +129,16 @@ export const NewsCard = memo(function NewsCard({ post, variant = 'article' }: Ne
     if (!expanded) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (isMoreMenuOpen) {
-          setIsMoreMenuOpen(false);
-          return;
-        }
         if (showPanicNote) {
           setShowPanicNote(false);
           return;
         }
-        if (showAttachment) {
-          setShowAttachment(false);
-          return;
-        }
-        if (!showBocciato && !isInterrogazione && !show30L) {
-          setExpanded(false);
-        }
+        setExpanded(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [expanded, isMoreMenuOpen, showPanicNote, showAttachment, showBocciato, isInterrogazione, show30L]);
+  }, [expanded, showPanicNote]);
 
   // Reading detection: +10 XP Bonus Bibliofilo
   const hasAutoMarkedRef = useRef(false);
@@ -219,16 +202,10 @@ export const NewsCard = memo(function NewsCard({ post, variant = 'article' }: Ne
         clearTimeout(overscrollResetTimerRef.current);
       }
       setIsDrawingMode(false);
-      setIsMoreMenuOpen(false);
       setIsFlipped(false);
       setIsStrikeMode(false);
-      setShowAttachment(false);
       setShowPanicNote(false);
       setPanicText('');
-      setShowBocciato(false);
-      setClickedOption(null);
-      setIsInterrogazione(false);
-      setShow30L(false);
       return;
     }
 
@@ -245,27 +222,6 @@ export const NewsCard = memo(function NewsCard({ post, variant = 'article' }: Ne
       }
     };
   }, [expanded, post]);
-
-  useEffect(() => {
-    if (!clickedOption) return;
-    const timer = setTimeout(() => {
-      setShowBocciato(false);
-      setClickedOption(null);
-    }, 1900);
-    return () => clearTimeout(timer);
-  }, [clickedOption]);
-
-  useEffect(() => {
-    if (!isInterrogazione) return;
-    const timer = setTimeout(() => setIsInterrogazione(false), 5500);
-    return () => clearTimeout(timer);
-  }, [isInterrogazione]);
-
-  useEffect(() => {
-    if (!show30L) return;
-    const timer = setTimeout(() => setShow30L(false), 4000);
-    return () => clearTimeout(timer);
-  }, [show30L]);
 
   const borderColor = post.pinned
     ? isPatch
@@ -562,86 +518,21 @@ export const NewsCard = memo(function NewsCard({ post, variant = 'article' }: Ne
                           >
                             <Share className="w-4 h-4" strokeWidth={2.5} />
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => setIsMoreMenuOpen((prev) => !prev)}
-                            aria-label="Opzioni extra"
-                            aria-expanded={isMoreMenuOpen}
-                            className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer bg-transparent border-0 text-gray-900 dark:text-gray-100"
+                          <span
+                            aria-hidden="true"
+                            className="w-9 h-9 rounded-full flex items-center justify-center text-gray-400 dark:text-neutral-500 select-none"
                           >
                             <MoreHorizontal className="w-5 h-5" strokeWidth={2.5} />
-                          </button>
-
-                          {isMoreMenuOpen && (
-                            <div
-                              className="fixed inset-0 z-[45]"
-                              onClick={() => setIsMoreMenuOpen(false)}
-                            />
-                          )}
-                          <AnimatePresence>
-                            {isMoreMenuOpen && (
-                              <motion.div
-                                initial={{ opacity: 0, y: 8, scale: 0.95 }}
-                                animate={{ opacity: 1, y: 0, scale: 1 }}
-                                exit={{ opacity: 0, y: 8, scale: 0.95 }}
-                                className="absolute top-12 right-0 bg-white dark:bg-neutral-800 rounded-xl shadow-xl border border-gray-100 dark:border-neutral-700 py-1.5 w-64 z-50 overflow-hidden"
-                              >
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setIsMoreMenuOpen(false);
-                                    setClickedOption(null);
-                                    setShowBocciato(true);
-                                  }}
-                                  className="w-full text-left px-4 py-3 hover:bg-gray-50 dark:hover:bg-neutral-700 text-sm font-medium text-gray-700 dark:text-gray-200 transition-colors border-b border-gray-100 dark:border-neutral-700/50 cursor-pointer"
-                                >
-                                  Modalità Professore Pignolo
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setIsMoreMenuOpen(false);
-                                    setIsInterrogazione(true);
-                                  }}
-                                  className="w-full text-left px-4 py-3 hover:bg-gray-50 dark:hover:bg-neutral-700 text-sm font-medium text-red-500 transition-colors border-b border-gray-100 dark:border-neutral-700/50 cursor-pointer"
-                                >
-                                  Interrogazione a Sorpresa
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setIsMoreMenuOpen(false);
-                                    setShow30L(true);
-                                  }}
-                                  className="w-full text-left px-4 py-3 hover:bg-gray-50 dark:hover:bg-neutral-700 text-sm font-bold text-violet-600 dark:text-violet-400 transition-colors cursor-pointer"
-                                >
-                                  Passa l&apos;esame con 30L
-                                </button>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
+                          </span>
                         </div>
                       </div>
                     </div>
                   )}
 
-                  {/* Overlays Easter Egg */}
+                  {/* Overlay Post-it */}
                   <NewsEasterEggs
                     mounted={isClient}
                     isPatch={isPatch}
-                    showBocciato={showBocciato}
-                    onCloseBocciato={() => {
-                      setShowBocciato(false);
-                      setClickedOption(null);
-                    }}
-                    clickedOption={clickedOption}
-                    onOptionClick={setClickedOption}
-                    isInterrogazione={isInterrogazione}
-                    onCloseInterrogazione={() => setIsInterrogazione(false)}
-                    show30L={show30L}
-                    onClose30L={() => setShow30L(false)}
-                    showAttachment={showAttachment}
-                    onCloseAttachment={() => setShowAttachment(false)}
                     showPanicNote={showPanicNote}
                     onClosePanicNote={() => setShowPanicNote(false)}
                     panicText={panicText}
@@ -765,21 +656,6 @@ export const NewsCard = memo(function NewsCard({ post, variant = 'article' }: Ne
                           <ListTodo
                             className={`w-5 h-5 transition-all ${
                               isStrikeMode ? 'text-violet-500 scale-110' : ''
-                            }`}
-                            strokeWidth={2.5}
-                          />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setShowAttachment((prev) => !prev)}
-                          aria-label="Mostra allegato mood sessione"
-                          aria-pressed={showAttachment}
-                          title="Mood sessione"
-                          className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
-                        >
-                          <Paperclip
-                            className={`w-5 h-5 transition-all ${
-                              showAttachment ? 'text-violet-500 scale-110' : ''
                             }`}
                             strokeWidth={2.5}
                           />

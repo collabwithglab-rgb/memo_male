@@ -113,12 +113,23 @@ export function PwaTutorialModal({
   const [restartKey, setRestartKey] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [showIosGuideOnOther, setShowIosGuideOnOther] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
   const showVisualGuide = platform === 'ios' || showIosGuideOnOther;
 
   const closeResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastStepChangeAtRef = useRef<number>(0);
   const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setPrefersReducedMotion(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -141,6 +152,7 @@ export function PwaTutorialModal({
   const goToStep = useCallback(
     (newStep: number, dir?: number) => {
       const computedDir = dir !== undefined ? dir : newStep >= currentStep ? 1 : -1;
+      lastStepChangeAtRef.current = Date.now();
       setDirection(computedDir);
       setCurrentStep(newStep);
       setRestartKey((k) => k + 1);
@@ -168,11 +180,15 @@ export function PwaTutorialModal({
   }, [showVisualGuide, currentStep, goToStep]);
 
   const handleProgressComplete = useCallback(() => {
-    if (isPaused || !showVisualGuide) return;
+    if (isPaused || !showVisualGuide || prefersReducedMotion) return;
+    // Protezione contro scatti rapidi indotti da override CSS di animation-duration
+    const now = Date.now();
+    if (now - lastStepChangeAtRef.current < 500) return;
+    lastStepChangeAtRef.current = now;
     setDirection(1);
     setCurrentStep((prev) => (prev < IOS_STEPS.length - 1 ? prev + 1 : 0));
     setRestartKey((k) => k + 1);
-  }, [isPaused, showVisualGuide]);
+  }, [isPaused, showVisualGuide, prefersReducedMotion]);
 
   // Focus trap, ripristino focus e scorciatoie tastiera
   useEffect(() => {
@@ -478,17 +494,20 @@ export function PwaTutorialModal({
                           aria-label={`Vai al passo ${step.step}`}
                           aria-current={isActive ? 'step' : undefined}
                         >
-                          {isActive && (
-                            <div
-                              key={`progress-fill-${currentStep}-${restartKey}`}
-                              className="h-full w-full bg-amber-500 dark:bg-amber-400 rounded-full origin-left will-change-transform"
-                              style={{
-                                animation: 'pwa-story-fill 8s linear forwards',
-                                animationPlayState: isPaused ? 'paused' : 'running',
-                              }}
-                              onAnimationEnd={handleProgressComplete}
-                            />
-                          )}
+                          {isActive &&
+                            (prefersReducedMotion ? (
+                              <div className="h-full w-full bg-amber-500 dark:bg-amber-400 rounded-full" />
+                            ) : (
+                              <div
+                                key={`progress-fill-${currentStep}-${restartKey}`}
+                                className="h-full w-full bg-amber-500 dark:bg-amber-400 rounded-full origin-left will-change-transform"
+                                style={{
+                                  animation: 'pwa-story-fill 8s linear forwards',
+                                  animationPlayState: isPaused ? 'paused' : 'running',
+                                }}
+                                onAnimationEnd={handleProgressComplete}
+                              />
+                            ))}
                         </button>
                       );
                     })}

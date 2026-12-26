@@ -1,5 +1,5 @@
 export const APP_NAME = 'Memo Male';
-export const APP_VERSION = '1.0.0';
+export const APP_VERSION = '1.0.1';
 export const APP_URL = 'https://memo-male.vercel.app';
 export const REPO_URL = 'https://github.com/collabwithglab-rgb/memo_male';
 export const RELEASES_URL = `${REPO_URL}/releases`;

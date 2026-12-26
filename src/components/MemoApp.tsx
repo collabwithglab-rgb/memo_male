@@ -1,13 +1,23 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { toast } from 'sonner';
 import { useNotes } from '../hooks/useNotes';
 import { usePwaUpdateToast } from '../hooks/usePwaUpdateToast';
 import { useDesktopControls } from '../hooks/useDesktopControls';
 import { HomeView } from './views/HomeView';
 import { EditorView } from './views/EditorView';
+import { DesktopTitleBar } from './DesktopTitleBar';
+import { WhatsNewModal } from './WhatsNewModal';
 import { AnimatePresence } from 'framer-motion';
+import { APP_VERSION } from '@/config/appConfig';
+import { getPatchPostForVersion } from '@/data/newsData';
+import {
+  decideWhatsNewDisplay,
+  detectExistingUser,
+  readLastSeenVersion,
+  markVersionAsSeen,
+} from '@/utils/whatsNew';
 
 function AppLoadingSkeleton() {
   return (
@@ -29,9 +39,45 @@ function AppLoadingSkeleton() {
 }
 
 export default function MemoApp() {
-  const { isLoaded, addOrUpdateNote, importAnyFile } = useNotes();
+  const { isLoaded, notes, addOrUpdateNote, importAnyFile } = useNotes();
   usePwaUpdateToast();
   useDesktopControls();
+
+  const [whatsNewState, setWhatsNewState] = useState<{
+    isOpen: boolean;
+    previousVersion: string | null;
+  }>({ isOpen: false, previousVersion: null });
+  const [newsSubTabRequest, setNewsSubTabRequest] = useState<
+    { tab: 'articoli' | 'patch'; seq: number } | undefined
+  >(undefined);
+  const checkedWhatsNewRef = useRef(false);
+
+  const currentPatchPost = useMemo(() => getPatchPostForVersion(APP_VERSION), []);
+
+  useEffect(() => {
+    if (!isLoaded || checkedWhatsNewRef.current) return;
+    checkedWhatsNewRef.current = true;
+
+    const decision = decideWhatsNewDisplay({
+      currentVersion: APP_VERSION,
+      lastSeenVersion: readLastSeenVersion(),
+      isExistingUser: detectExistingUser(notes),
+    });
+
+    if (decision.shouldPersistCurrent) {
+      markVersionAsSeen(APP_VERSION);
+      return;
+    }
+
+    if (decision.shouldShow) {
+      queueMicrotask(() => {
+        setWhatsNewState({
+          isOpen: true,
+          previousVersion: decision.previousVersion,
+        });
+      });
+    }
+  }, [isLoaded, notes]);
 
   // Gestione apertura file nativa tramite PWA File Handling API (.md, .txt, .json, .memo)
   useEffect(() => {
@@ -120,7 +166,36 @@ export default function MemoApp() {
     [handleCloseEditor]
   );
 
-  if (!isLoaded) return <AppLoadingSkeleton />;
+  const handleCloseWhatsNew = useCallback(() => {
+    markVersionAsSeen(APP_VERSION);
+    setWhatsNewState((prev) => ({ ...prev, isOpen: false }));
+  }, []);
+
+  const handleOpenWhatsNewManually = useCallback(() => {
+    setWhatsNewState((prev) => ({ ...prev, isOpen: true }));
+  }, []);
+
+  const handleOpenChangelogHistory = useCallback(() => {
+    markVersionAsSeen(APP_VERSION);
+    setWhatsNewState((prev) => ({ ...prev, isOpen: false }));
+    setNewsSubTabRequest((prev) => ({ tab: 'patch', seq: (prev?.seq ?? 0) + 1 }));
+    if (appState === 'editor') {
+      handleNavigateTabFromEditor(2);
+    } else {
+      setHomeTab(2);
+    }
+  }, [appState, handleNavigateTabFromEditor]);
+
+  if (!isLoaded) {
+    return (
+      <>
+        <DesktopTitleBar />
+        <div className="flex-1 min-h-0 w-full flex flex-col relative overflow-hidden">
+          <AppLoadingSkeleton />
+        </div>
+      </>
+    );
+  }
 
   const handleOpenNote = (note: { id: string }, startInStudyMode = false, focusWeakWords = false) => {
     setCurrentNoteId(note.id);
@@ -181,34 +256,49 @@ export default function MemoApp() {
   };
 
   return (
-    <AnimatePresence mode="wait">
-      {appState === 'home' && (
-        <HomeView
-          key="home"
-          activeTab={homeTab}
-          onChangeTab={setHomeTab}
-          onOpenNote={handleOpenNote}
-          onStartNewNote={handleStartNewNote}
-          onStartStudyQueue={handleStartStudyQueue}
-        />
-      )}
-      {appState === 'editor' && currentNoteId && (
-        <EditorView
-          key={`editor-${currentNoteId}`}
-          noteId={currentNoteId}
-          onClose={handleCloseEditor}
-          onNavigateTab={handleNavigateTabFromEditor}
-          initialStudyMode={initialStudyMode}
-          initialFocusWeakWords={initialFocusWeakWords}
-          studyQueueInfo={
-            studyQueue.length > 0
-              ? { current: studyQueueIndex + 1, total: studyQueue.length }
-              : undefined
-          }
-          onNextInQueue={studyQueue.length > 0 ? handleNextInQueue : undefined}
-          onExitQueue={studyQueue.length > 0 ? handleExitQueue : undefined}
-        />
-      )}
-    </AnimatePresence>
+    <>
+      <DesktopTitleBar />
+      <div className="flex-1 min-h-0 w-full flex flex-col relative overflow-hidden">
+        <AnimatePresence mode="wait">
+          {appState === 'home' && (
+            <HomeView
+              key="home"
+              activeTab={homeTab}
+              onChangeTab={setHomeTab}
+              requestedNewsSubTab={newsSubTabRequest}
+              onOpenWhatsNew={handleOpenWhatsNewManually}
+              onOpenNote={handleOpenNote}
+              onStartNewNote={handleStartNewNote}
+              onStartStudyQueue={handleStartStudyQueue}
+            />
+          )}
+          {appState === 'editor' && currentNoteId && (
+            <EditorView
+              key={`editor-${currentNoteId}`}
+              noteId={currentNoteId}
+              onClose={handleCloseEditor}
+              onNavigateTab={handleNavigateTabFromEditor}
+              initialStudyMode={initialStudyMode}
+              initialFocusWeakWords={initialFocusWeakWords}
+              studyQueueInfo={
+                studyQueue.length > 0
+                  ? { current: studyQueueIndex + 1, total: studyQueue.length }
+                  : undefined
+              }
+              onNextInQueue={studyQueue.length > 0 ? handleNextInQueue : undefined}
+              onExitQueue={studyQueue.length > 0 ? handleExitQueue : undefined}
+            />
+          )}
+        </AnimatePresence>
+      </div>
+      <WhatsNewModal
+        isOpen={whatsNewState.isOpen}
+        version={APP_VERSION}
+        previousVersion={whatsNewState.previousVersion}
+        patchPost={currentPatchPost}
+        onClose={handleCloseWhatsNew}
+        onOpenChangelogHistory={handleOpenChangelogHistory}
+      />
+    </>
   );
 }

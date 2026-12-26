@@ -27,11 +27,21 @@ export interface NewsPost {
   content: React.ReactNode;
 }
 
+export type PatchHighlightIcon = 'desktop' | 'updater' | 'files' | 'sparkles' | 'zap' | 'shield';
+
+export interface PatchHighlight {
+  icon: PatchHighlightIcon;
+  title: string;
+  description: string;
+}
+
 export interface PatchPost {
   id: number;
+  version?: string;
   title: string;
   pinned: boolean;
   preview: string;
+  highlights?: PatchHighlight[];
   content: React.ReactNode;
 }
 
@@ -645,10 +655,78 @@ export const NEWS_POSTS: NewsPost[] = [
 
 export const PATCH_POSTS: PatchPost[] = [
   {
-    id: 8,
-    title: 'Release v1.0.0 — Lancio Stabile Open Source (PWA + App Desktop)',
+    id: 9,
+    version: '1.0.1',
+    title: 'Patch v1.0.1 — Barra Sottile Desktop, Pop-up Novità & Rifiniture',
     pinned: true,
+    preview: 'Finestra desktop frameless con barra sottile, pop-up Novità collegato agli aggiornamenti e fix su updater e PWA.',
+    highlights: [
+      {
+        icon: 'desktop',
+        title: 'Barra sottile su Desktop',
+        description: 'Nuova barra superiore da 34px adattata al tema con controlli finestra integrati (e semafori nativi su macOS).',
+      },
+      {
+        icon: 'sparkles',
+        title: 'Pop-up «Novità» dopo l’aggiornamento',
+        description: 'Al primo avvio dopo un update vedi subito cosa cambia, con accesso rapido anche dalle Impostazioni.',
+      },
+      {
+        icon: 'updater',
+        title: 'Auto-updater più affidabile',
+        description: 'Anteprima delle note di rilascio nelle notifiche, controllo manuale sempre reattivo e avvio locale sicuro senza chiavi di firma.',
+      },
+      {
+        icon: 'zap',
+        title: 'Rifiniture PWA e Bacheca',
+        description: 'Risolto il ciclo rapido della guida PWA con «Riduci movimento» e ripuliti gli articoli della Bacheca.',
+      },
+    ],
+    content: (
+      <div className="leading-relaxed">
+        <span className="text-blue-400">feat(desktop):</span> nuova barra superiore sottile da{' '}
+        <strong>34px</strong> su Windows/Linux (finestra frameless con controlli integrati) e
+        semafori nativi in overlay su macOS.<br />
+        <span className="text-purple-400">feat(changelog):</span> aggiunto il pop-up compatto{' '}
+        <strong>«Novità in Memo Male»</strong> al primo avvio dopo un aggiornamento (Desktop e PWA)
+        e il pulsante rapido nelle Impostazioni.<br />
+        <span className="text-emerald-400">fix(updater):</span> anteprima delle note di rilascio
+        nel toast desktop, controllo manuale sempre reattivo durante i check automatici e avvio
+        locale sicuro senza chiavi di firma.<br />
+        <span className="text-amber-400">fix(pwa &amp; news):</span> corretto il ciclo rapido
+        della guida PWA con <em>Riduci movimento</em> attivo e rimossi gli easter egg superflui
+        dagli articoli della Bacheca.
+      </div>
+    ),
+  },
+  {
+    id: 8,
+    version: '1.0.0',
+    title: 'Release v1.0.0 — Lancio Stabile Open Source (PWA + App Desktop)',
+    pinned: false,
     preview: 'Prima release stabile 1.0: App Desktop nativa Tauri v2, auto-updater PWA/Desktop e sito portfolio collegato.',
+    highlights: [
+      {
+        icon: 'desktop',
+        title: 'App Desktop nativa',
+        description: 'Disponibile per Windows, macOS e Linux con istanza singola e controlli rapidi.',
+      },
+      {
+        icon: 'updater',
+        title: 'Aggiornamenti automatici',
+        description: 'Controllo automatico e manuale per Desktop e PWA, senza perdere i tuoi appunti.',
+      },
+      {
+        icon: 'files',
+        title: 'Apertura diretta dei file',
+        description: 'Apri e importa .md, .txt, .json e .memo direttamente nell’app.',
+      },
+      {
+        icon: 'shield',
+        title: '100% Offline & Open Source',
+        description: 'Tutti i tuoi dati restano sul dispositivo, sotto licenza MIT.',
+      },
+    ],
     content: (
       <div className="leading-relaxed">
         <span className="text-emerald-400">release(v1.0.0):</span> prima versione stabile di Memo
@@ -680,6 +758,7 @@ export const PATCH_POSTS: PatchPost[] = [
   },
   {
     id: 1,
+    version: '0.9.9',
     title: 'Release v0.9.9 — Revamp Completo & Release Candidate Open Source',
     pinned: false,
     preview: 'Release candidate Open Source (Licenza MIT) di Memo Male.',
@@ -709,6 +788,7 @@ export const PATCH_POSTS: PatchPost[] = [
   },
   {
     id: 2,
+    version: '0.9.0',
     title: 'Patch 0.9.0 — Scorciatoie da Tastiera Desktop & Flusso Studio',
     pinned: false,
     preview: 'Scorciatoie complete per lo studio attivo senza mouse.',
@@ -729,6 +809,7 @@ export const PATCH_POSTS: PatchPost[] = [
   },
   {
     id: 3,
+    version: '0.8.0',
     title: 'Patch 0.8.0 — Study Hub, Revisioni Programmate & Bacheca',
     pinned: false,
     preview: 'Introduzione dello Study Hub nel Profilo e ricerca nella Bacheca.',
@@ -745,6 +826,7 @@ export const PATCH_POSTS: PatchPost[] = [
   },
   {
     id: 4,
+    version: '0.7.0',
     title: 'Patch 0.7.0 — Architettura Modulare, OCR & Paper Engine',
     pinned: false,
     preview: 'Ottimizzazione digitazione, motore OCR locale e storage resiliente.',
@@ -761,6 +843,7 @@ export const PATCH_POSTS: PatchPost[] = [
   },
   {
     id: 5,
+    version: '0.6.0',
     title: 'Patch 0.6.0 — Gamification, Biomi & Motore SM-2',
     pinned: false,
     preview: 'Sistema XP, 11 Biomi progressivi e ripetizione spaziata SM-2.',
@@ -777,6 +860,7 @@ export const PATCH_POSTS: PatchPost[] = [
   },
   {
     id: 6,
+    version: '0.5.0',
     title: 'Patch 0.5.0 — Cronologia Undo/Redo, Hint Mode & Immagini',
     pinned: false,
     preview: 'Cronologia modifica, modalità indizio e supporto immagini compresse.',
@@ -793,6 +877,7 @@ export const PATCH_POSTS: PatchPost[] = [
   },
   {
     id: 7,
+    version: '0.4.0',
     title: 'Patch 0.4.0 — Markdown Completo, KaTeX & Prima PWA',
     pinned: false,
     preview: 'Supporto formule LaTeX, formattazione Markdown e installazione offline.',
@@ -810,15 +895,32 @@ export const PATCH_POSTS: PatchPost[] = [
   },
 ];
 
+/**
+ * Restituisce la voce changelog di PATCH_POSTS corrispondente a una versione (es. "1.0.0" o "v1.0.0").
+ */
+export function getPatchPostForVersion(version: string): PatchPost | undefined {
+  const normalized = version.trim().replace(/^v/i, '');
+  if (!normalized) return undefined;
+
+  const exact = PATCH_POSTS.find(
+    (post) => post.version?.trim().replace(/^v/i, '') === normalized
+  );
+  if (exact) return exact;
+
+  const escaped = normalized.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = new RegExp(`(?:^|\\s)v?${escaped}(?:\\s|$|[—-])`, 'i');
+  return PATCH_POSTS.find((post) => pattern.test(post.title));
+}
+
 export const PROMPT_PARTS = [
   { text: 'memomale', className: 'text-emerald-400 font-bold' },
   { text: '@', className: 'text-gray-400 mx-0.5' },
-  { text: 'v1.0.0', className: 'text-blue-400 font-bold' },
+  { text: 'v1.0.1', className: 'text-blue-400 font-bold' },
   { text: ':$ ', className: 'text-gray-400 ml-0.5 mr-1' },
 ];
 
 export const FUNNY_EGGS = [
-  'che ne pensi di questa v1.0.0?',
+  'che ne pensi di questa v1.0.1?',
   'open source & 100% offline :D',
   'niente più riletture passive!',
   'active recall + SM-2 = combo perfetta',

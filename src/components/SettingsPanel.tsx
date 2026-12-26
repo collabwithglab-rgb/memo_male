@@ -13,6 +13,7 @@ import {
   RefreshCw,
   ArrowDownToLine,
   Download,
+  Sparkles,
 } from 'lucide-react';
 import { AppearanceSettings } from './settings/AppearanceSettings';
 import { StudySettings } from './settings/StudySettings';
@@ -47,7 +48,13 @@ const TABS: TabItem[] = [
 
 const emptySubscribe = () => () => {};
 
-export const SettingsPanel = React.memo(function SettingsPanel() {
+export interface SettingsPanelProps {
+  onOpenWhatsNew?: () => void;
+}
+
+export const SettingsPanel = React.memo(function SettingsPanel({
+  onOpenWhatsNew,
+}: SettingsPanelProps = {}) {
   const [activeTab, setActiveTab] = useState<SettingsTab>('all');
   const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
 
@@ -206,6 +213,17 @@ export const SettingsPanel = React.memo(function SettingsPanel() {
                 : isChecking
                   ? 'Controllo aggiornamenti...'
                   : 'Controlla aggiornamenti'}
+            </button>
+          )}
+
+          {onOpenWhatsNew && (
+            <button
+              type="button"
+              onClick={onOpenWhatsNew}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-violet-50 hover:bg-violet-100 dark:bg-violet-950/40 dark:hover:bg-violet-950/70 text-violet-700 dark:text-violet-300 border border-violet-200/80 dark:border-violet-800/60 transition-colors cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              Novità v{APP_VERSION}
             </button>
           )}
 

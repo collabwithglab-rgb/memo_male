@@ -71,6 +71,8 @@ function NavHealthDot({
 interface HomeViewProps {
   activeTab?: number;
   onChangeTab?: (tabIndex: number) => void;
+  requestedNewsSubTab?: { tab: 'articoli' | 'patch'; seq: number };
+  onOpenWhatsNew?: () => void;
   onOpenNote: (note: Note, startInStudyMode?: boolean, focusWeakWords?: boolean) => void;
   onStartNewNote: (title: string, category: string) => void;
   onStartStudyQueue?: (noteIds: string[], focusWeakWords?: boolean) => void;
@@ -79,6 +81,8 @@ interface HomeViewProps {
 export function HomeView({
   activeTab: controlledTab,
   onChangeTab,
+  requestedNewsSubTab,
+  onOpenWhatsNew,
   onOpenNote,
   onStartNewNote,
   onStartStudyQueue,
@@ -469,12 +473,12 @@ export function HomeView({
         )}
 
         {/* Tab 2: Bacheca Novità */}
-        {activeTab === 2 && <HomeNewsTab />}
+        {activeTab === 2 && <HomeNewsTab requestedSubTab={requestedNewsSubTab} />}
 
         {/* Tab 3: Impostazioni */}
         {activeTab === 3 && (
           <div className="flex-1 flex flex-col p-6 pb-24 sm:p-10 md:pb-10 bg-white dark:bg-neutral-900 rounded-t-2xl sm:rounded-2xl border-t border-l border-r sm:border-b border-gray-200 dark:border-neutral-800 shadow-sm overflow-y-auto no-scrollbar">
-            <SettingsPanel />
+            <SettingsPanel onOpenWhatsNew={onOpenWhatsNew} />
           </div>
         )}
 

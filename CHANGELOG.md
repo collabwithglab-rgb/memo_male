@@ -3,6 +3,21 @@
 All notable changes to **Memo Male** are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] — 2026-12-26
+
+### Added
+- **Thin Desktop Title Bar (Tauri v2)**: replaced the thick native OS frame on Windows/Linux with a compact theme-aware 34px custom title bar (`decorations: false`, drag region, Minimize/Maximize/Close controls, auto-hidden in fullscreen), plus native `Overlay` traffic lights config for macOS (`src-tauri/tauri.macos.conf.json`).
+- **What's New Modal Connected to Changelog**: added a compact, bright post-update popup (`WhatsNewModal`) driven by `PATCH_POSTS` `highlights` on first launch after an upgrade (Desktop & PWA), silently persisting the current version for brand-new installs, with a shortcut button in Settings and direct link to the Patch history tab.
+- **Release Notes Preview in Desktop Updater**: `appUpdater` now exposes `availableNotes` and displays a formatted preview of `update.body` in the update notification toast.
+
+### Fixed
+- **Local Desktop Startup Panic Without Signing Keys**: guarded `tauri_plugin_updater` registration in `src-tauri/src/lib.rs` so `tauri:dev` and unsigned fork builds start cleanly when `plugins.updater.pubkey` is absent.
+- **Manual Update Check During In-Flight Background Check**: clicking "Controlla aggiornamenti" while an automatic check is already running now escalates feedback instead of silently skipping the toast.
+- **PWA Tutorial Under `prefers-reduced-motion`**: prevented the iOS install guide from looping rapidly when global CSS forces `0.01ms` animations.
+
+### Removed
+- Cleaned up News article reader modals by removing legacy easter-egg actions under the three-dots menu and the unused paperclip attachment widget.
+
 ## [1.0.0] — 2026-12-21
 
 First stable open-source release under the **MIT License** (Web/PWA + Native Desktop Tauri v2).

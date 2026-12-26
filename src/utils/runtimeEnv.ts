@@ -9,6 +9,18 @@ export function isTauriRuntime(): boolean {
 }
 
 /**
+ * Restituisce true quando l'app gira su macOS (usato per lasciare spazio ai semafori nativi).
+ */
+export function isMacDesktop(): boolean {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
+  const nav = navigator as Navigator & {
+    userAgentData?: { platform?: string };
+  };
+  const platform = nav.userAgentData?.platform || navigator.platform || navigator.userAgent || '';
+  return /mac/i.test(platform);
+}
+
+/**
  * Restituisce true quando l'app è eseguita come PWA installata (standalone su iOS, Android o Desktop).
  */
 export function isStandalonePwa(): boolean {

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { memo, useState, useMemo } from 'react';
+import React, { memo, useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Bell,
@@ -43,10 +43,19 @@ function matchesCategory(category: string | undefined, filter: string): boolean 
   return false;
 }
 
-export const HomeNewsTab = memo(function HomeNewsTab() {
-  const [newsTab, setNewsTab] = useState<'articoli' | 'patch'>('articoli');
+export interface HomeNewsTabProps {
+  requestedSubTab?: { tab: 'articoli' | 'patch'; seq: number };
+}
+
+export const HomeNewsTab = memo(function HomeNewsTab({ requestedSubTab }: HomeNewsTabProps) {
+  const [newsTab, setNewsTab] = useState<'articoli' | 'patch'>(requestedSubTab?.tab ?? 'articoli');
   const [selectedCategory, setSelectedCategory] = useState<string>('Tutti');
   const [searchQuery, setSearchQuery] = useState<string>('');
+
+  useEffect(() => {
+    if (!requestedSubTab) return;
+    setNewsTab(requestedSubTab.tab);
+  }, [requestedSubTab]);
 
   const { bookmarkedArticleIds } = useArticleInteractions();
 
